@@ -53,4 +53,16 @@ defmodule ExpensifyTest.ModelFactory do
       expires_at: DateTime.add(DateTime.utc_now(), 600, :second) |> DateTime.truncate(:second)
     }
   end
+
+  def household_budget_factory do
+    income = Decimal.new("3000.00")
+    savings_goal = Decimal.new("500.00")
+
+    %Expensify.Budget.HouseholdBudget{
+      monthly_income_usd: income,
+      monthly_savings_goal_usd: savings_goal,
+      safe_to_spend_usd: Decimal.sub(income, savings_goal),
+      effective_month: Date.beginning_of_month(Date.utc_today())
+    }
+  end
 end

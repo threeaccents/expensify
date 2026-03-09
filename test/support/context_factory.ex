@@ -47,6 +47,11 @@ defmodule ExpensifyTest.ContextFactory do
     Map.put(context, key, model)
   end
 
+  def add_household_budget(context, key, opts \\ []) do
+    model = insert(:household_budget, opts)
+    Map.put(context, key, model)
+  end
+
   def add_expense(context, key, opts \\ []) do
     opts = build_params(context, [:merchant, :category, :logged_by], opts)
 

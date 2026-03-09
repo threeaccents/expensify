@@ -381,3 +381,22 @@
 - Tests: 7 passing — unauthenticated redirects to login, non-admin member redirects to dashboard, admin accesses page, shows existing users, admin adds new user, invalid phone shows E.164 error, deactivate toggle updates user status
 - All tests pass with `mix precommit` (pre-existing SQLite concurrency flakiness in currency_test is unrelated)
 - Screenshot: `screenshots/liveview-005-users-admin.png` (shows login redirect for unauthenticated access — correct behavior)
+
+## 2026-03-09 — action-007: Banzai action UpdateBudget + Budget context
+
+- Generated migration `create_household_budgets` with `mix ecto.gen.migration create_household_budgets`
+- Fields: id (binary_id PK), monthly_income_usd (decimal 10,2 not null), monthly_savings_goal_usd (decimal 10,2 not null), safe_to_spend_usd (decimal 10,2 not null), effective_month (date not null), inserted_at (timestamps updated_at: false)
+- Added index on effective_month
+- Ran `mix ecto.migrate` and verified table exists in SQLite
+- Created `lib/expensify/budget/household_budget.ex` Ecto schema with changeset; validates income > 0 and savings_goal >= 0
+- Created `lib/expensify/budget/actions/update_budget.ex` Banzai action with 4 steps: validate_params, persist_budget, recalculate_month_status, broadcast
+  - validate_params: checks for required fields and valid ranges
+  - persist_budget: computes safe_to_spend_usd = income - savings_goal, inserts new record for current month
+  - recalculate_month_status: queries total spent this month and computes remaining/over_budget status
+  - broadcast: sends {:budget_updated, budget} to PubSub "budget:updated" topic
+- Created `lib/expensify/budget.ex` context with `update(params) :: {:ok, budget} | {:error, reason}` and `current_budget/0`
+- Added `household_budget_factory` to `test/support/model_factory.ex`
+- Added `add_household_budget/3` helper to `test/support/context_factory.ex`
+- Tests: 6 passing — safe_to_spend computed correctly, broadcast fires on update, missing params return errors, invalid income returns error, month status recalculated with existing expenses
+- All 116 tests pass with `mix precommit` (pre-existing SQLite concurrency flakiness in currency_test is unrelated)
+- Screenshot: `screenshots/action-007-update-budget.png`

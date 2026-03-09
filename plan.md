@@ -509,7 +509,7 @@ every coding session:
       "Context entry in lib/popoyo/budget.ex: update(params) :: {:ok, budget} | {:error, reason}",
       "Write test: safe_to_spend computed correctly; broadcast fires on update"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-008",
