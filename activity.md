@@ -441,3 +441,17 @@
   5. Budget PubSub update re-renders progress bar live
 - All 124 tests pass with `mix precommit`
 - Screenshot: `screenshots/liveview-006-budget-panel.png`
+
+## 2026-03-09 — testing-001: End-to-end smoke test suite covering Phases 1-3
+
+- Created `test/expensify/smoke_test.exs` with 7 integration tests covering the full happy path
+- Test 1: POST text expense via Twilio webhook -> DB row created, WhatsApp reply sent
+- Test 2: Same merchant second time -> no clarifying question (merchant memory confirmed)
+- Test 3: POST NIO amount -> USD conversion stored correctly (seeded NIO->USD exchange rate at 0.027)
+- Test 4: Request OTP for authorized phone -> OTP session created in DB
+- Test 5: Submit correct OTP -> session cookie set and redirects to /
+- Test 6: Mount DashboardLive -> current month total ($50.50) matches DB sum of two expenses
+- Test 7: Update budget via BudgetComponent -> progress bar shows new safe_to_spend ($2400.00)
+- Used hardcoded URL for test 5 to avoid double URL-encoding of `+` in phone numbers via `~p` interpolation
+- All 7 smoke tests pass; pre-existing SQLite concurrency flakiness in currency_test is unrelated
+- Screenshot: `screenshots/testing-001-smoke-test.png`

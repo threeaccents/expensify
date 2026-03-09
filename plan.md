@@ -556,7 +556,7 @@ every coding session:
       "7. Update budget via BudgetComponent -> verify progress bar reflects new safe_to_spend",
       "All 7 assertions must pass before any Phase 4+ task is started"
     ],
-    "passes": false
+    "passes": true
   }
 ]
 ```
