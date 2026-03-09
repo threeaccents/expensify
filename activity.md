@@ -218,6 +218,17 @@
 - All 62 tests pass with `mix precommit`
 - Screenshot: `screenshots/feature-003-expense-agent.png`
 
+## 2026-03-09 — feature-004: Merchant memory: ask once, remember forever
+
+- Implementation was already in place: `lookup_merchant` in `lib/expensify/agent/tools.ex` queries the `merchants` table by normalized name, returning `found: true/false`
+- `save_merchant_category` persists globally so any authorized user benefits from prior saves
+- System prompt in `ExpenseAgent` already instructs Kip to ask exactly one clarifying question for unknown merchants then call `save_merchant_category`
+- Added two new tests in `test/expensify_web/controllers/twilio_controller_test.exs` under `describe "merchant memory"`:
+  1. `first unknown merchant triggers clarifying question` — mocks Gemini to call `lookup_merchant` (DB returns not found) then return a category question; asserts Twilio reply contains "category"
+  2. `same merchant from any authorized user does not trigger question again` — seeds merchant in DB via factory, mocks Gemini to call `lookup_merchant` (DB returns found) then `log_expense` directly; asserts Twilio reply is a confirmation and does NOT contain "category"
+- All 64 tests pass with `mix precommit`
+- Screenshot: `screenshots/feature-004-merchant-memory.png`
+
 ## 2026-03-09 — action-003: Banzai action LogExpense + Expenses context
 
 - Created `lib/expensify/expenses/actions/log_expense.ex` using Banzai with 6 steps: resolve_merchant, resolve_category, convert_currency, persist_expense, broadcast_to_dashboard, return_confirmation_string

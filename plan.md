@@ -365,7 +365,7 @@ every coding session:
       "Same merchant from any authorized number never triggers the question again",
       "Write test: first unknown merchant triggers question; second message with same merchant does not"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "feature-005",

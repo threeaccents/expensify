@@ -209,4 +209,209 @@ defmodule ExpensifyWeb.TwilioControllerTest do
       assert_receive {:twilio_called, _body}
     end
   end
+
+  describe "merchant memory" do
+    test "first unknown merchant triggers clarifying question", ctx do
+      ctx =
+        add_authorized_user(ctx, :user,
+          phone_number: "+15559990001",
+          name: "Test User",
+          role: "member"
+        )
+
+      parent = self()
+
+      twilio_plug = fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        send(parent, {:twilio_called, body})
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(201, Jason.encode!(%{"sid" => "test_sid"}))
+      end
+
+      Application.put_env(:expensify, :req_twilio_plug, twilio_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_twilio_plug) end)
+
+      counter = :counters.new(1, [])
+
+      gemini_plug = fn conn ->
+        n = :counters.get(counter, 1)
+        :counters.add(counter, 1, 1)
+
+        body =
+          case n do
+            0 ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [
+                        %{
+                          "functionCall" => %{
+                            "name" => "lookup_merchant",
+                            "args" => %{"merchant_name" => "Brand New Place"}
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              })
+
+            _ ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [
+                        %{
+                          "text" =>
+                            "What category is Brand New Place? Food, Groceries, Transport, Utilities, Health, Entertainment, or Other?"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              })
+          end
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, body)
+      end
+
+      Application.put_env(:expensify, :req_gemini_plug, gemini_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_gemini_plug) end)
+
+      params = %{
+        "From" => "whatsapp:#{ctx.user.phone_number}",
+        "Body" => "$10 at Brand New Place"
+      }
+
+      conn = build_conn_with_signature(ctx.conn, params)
+      conn = post(conn, ~p"/webhooks/twilio", params)
+
+      assert response(conn, 200)
+      assert_receive {:twilio_called, reply_body}
+      assert reply_body =~ "category"
+    end
+
+    test "same merchant from any authorized user does not trigger question again", ctx do
+      ctx =
+        ctx
+        |> add_authorized_user(:user1,
+          phone_number: "+15559990002",
+          name: "User One",
+          role: "member"
+        )
+        |> add_authorized_user(:user2,
+          phone_number: "+15559990003",
+          name: "User Two",
+          role: "member"
+        )
+        |> add_category(:category, name: "Food")
+        |> add_merchant(:merchant, name: "known shop", category: :category)
+
+      parent = self()
+
+      twilio_plug = fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        send(parent, {:twilio_called, body})
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(201, Jason.encode!(%{"sid" => "test_sid"}))
+      end
+
+      Application.put_env(:expensify, :req_twilio_plug, twilio_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_twilio_plug) end)
+
+      counter = :counters.new(1, [])
+
+      gemini_plug = fn conn ->
+        n = :counters.get(counter, 1)
+        :counters.add(counter, 1, 1)
+
+        body =
+          case n do
+            0 ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [
+                        %{
+                          "functionCall" => %{
+                            "name" => "lookup_merchant",
+                            "args" => %{"merchant_name" => "Known Shop"}
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              })
+
+            1 ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [
+                        %{
+                          "functionCall" => %{
+                            "name" => "log_expense",
+                            "args" => %{
+                              "merchant_name" => "Known Shop",
+                              "amount" => 15.0,
+                              "currency" => "USD"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              })
+
+            _ ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [%{"text" => "Logged $15.00 at known shop ✓"}]
+                    }
+                  }
+                ]
+              })
+          end
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, body)
+      end
+
+      Application.put_env(:expensify, :req_gemini_plug, gemini_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_gemini_plug) end)
+
+      params = %{
+        "From" => "whatsapp:#{ctx.user2.phone_number}",
+        "Body" => "$15 at Known Shop"
+      }
+
+      conn = build_conn_with_signature(ctx.conn, params)
+      conn = post(conn, ~p"/webhooks/twilio", params)
+
+      assert response(conn, 200)
+      assert_receive {:twilio_called, reply_body}
+      refute reply_body =~ "category"
+      assert reply_body =~ "Logged"
+    end
+  end
 end
