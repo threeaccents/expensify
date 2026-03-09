@@ -26,6 +26,8 @@ defmodule ExpensifyWeb.Router do
     # Transactions history page
     live "/transactions", TransactionsLive, :index
 
+    live "/admin/users", UsersLive, :index
+
     live "/login", PhoneEntryLive, :index
     live "/login/verify", OTPVerifyLive, :index
 

@@ -367,3 +367,17 @@
 - Tests: 5 passing — redirects unauthenticated, mounts with totals, shows correct monthly sum, shows recent transactions, PubSub live update works
 - All 95 tests pass with `mix precommit`
 - Screenshot: `screenshots/liveview-003-dashboard.png`
+
+## 2026-03-09 — liveview-005: LiveView User management admin page (UsersLive)
+
+- Added `get_authorized_user_by_id/1` to `lib/expensify/accounts.ex` — looks up user by UUID (used to check admin role from session)
+- Created `lib/expensify_web/live/forms/add_user_form.ex` — embedded schema with name, phone_number, role fields; validates E.164 phone format and role inclusion
+- Created `lib/expensify_web/live/pages/users_live.ex` — UsersLive LiveView:
+  - mount/3: checks `current_user_id` in session; redirects to `/login` if not authenticated; redirects to `/` if current user is not admin
+  - Renders list of all authorized users with name, phone, role badge, active/inactive badge, and deactivate/reactivate toggle button
+  - Add user form (phx-submit="add_user"): creates user via `Accounts.create_authorized_user` with atom-keyed params extracted from validated changeset
+  - Toggle button (phx-click="toggle_active"): calls `Accounts.update_authorized_user` to flip `is_active`; re-streams updated user
+- Updated router: added `live "/admin/users", UsersLive, :index`
+- Tests: 7 passing — unauthenticated redirects to login, non-admin member redirects to dashboard, admin accesses page, shows existing users, admin adds new user, invalid phone shows E.164 error, deactivate toggle updates user status
+- All tests pass with `mix precommit` (pre-existing SQLite concurrency flakiness in currency_test is unrelated)
+- Screenshot: `screenshots/liveview-005-users-admin.png` (shows login redirect for unauthenticated access — correct behavior)

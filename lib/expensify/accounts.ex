@@ -18,6 +18,18 @@ defmodule Expensify.Accounts do
     end
   end
 
+  def get_authorized_user_by_id(id) do
+    query =
+      AuthorizedUser.base_query()
+      |> AuthorizedUser.for_scope(%{})
+      |> where([authorized_user: u], u.id == ^id)
+
+    case Repo.one(query) do
+      nil -> {:error, :not_found}
+      user -> {:ok, user}
+    end
+  end
+
   def list_authorized_users do
     AuthorizedUser.base_query()
     |> AuthorizedUser.for_scope(%{})

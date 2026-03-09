@@ -494,7 +494,7 @@ every coding session:
       "Deactivate / reactivate toggle per user; calls Accounts.update_authorized_user",
       "Write LiveView test: non-admin redirected; admin can add a user; deactivate toggle works"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-007",
