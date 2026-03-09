@@ -31,3 +31,12 @@
 - Used `on_conflict: :nothing` for idempotent seeds
 - Confirmed dev server starts cleanly on localhost:4000
 - Screenshot: `screenshots/migration-002-create-categories.png`
+
+## 2026-03-08 — migration-003: Create merchants table
+
+- Generated migration `create_merchants` with `mix ecto.gen.migration create_merchants`
+- Fields: id (binary_id PK), name (text not null, unique), category_id (references categories, on_delete: nilify_all), times_seen (integer default 0), last_seen_at (utc_datetime), timestamps
+- Added unique index on name and index on category_id
+- Ran `mix ecto.migrate` and verified table and indexes exist in SQLite
+- Confirmed dev server starts cleanly on localhost:4000
+- Screenshot: `screenshots/migration-003-create-merchants.png`

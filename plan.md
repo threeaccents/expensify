@@ -105,7 +105,7 @@ every coding session:
       "Add unique index on name; add index on category_id",
       "Run migration and verify"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "migration-004",
