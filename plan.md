@@ -524,7 +524,7 @@ every coding session:
       "Wire this action as the check_budget_alerts step inside Actions.LogExpense",
       "Write test: 80% threshold fires once; second expense at same threshold does not re-fire; over-budget text is appended to confirmation string"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "liveview-006",

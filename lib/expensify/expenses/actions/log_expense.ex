@@ -4,6 +4,7 @@ defmodule Expensify.Expenses.Actions.LogExpense do
   import Ecto.Query
 
   alias Expensify.Accounts
+  alias Expensify.Budget.Actions.CheckBudgetAlerts
   alias Expensify.Currency
   alias Expensify.Expenses.Expense
   alias Expensify.Merchants.Merchant
@@ -34,6 +35,7 @@ defmodule Expensify.Expenses.Actions.LogExpense do
     |> step(&persist_expense/1)
     |> step(&broadcast_to_dashboard/1)
     |> step(&return_confirmation_string/1)
+    |> step(&check_budget_alerts/1)
     |> run()
   end
 
@@ -113,6 +115,13 @@ defmodule Expensify.Expenses.Actions.LogExpense do
   defp broadcast_to_dashboard(token) do
     Phoenix.PubSub.broadcast(Expensify.PubSub, "expenses:new", {:expense_logged, token.expense})
     {:ok, token}
+  end
+
+  defp check_budget_alerts(token) do
+    case CheckBudgetAlerts.perform(%{confirmation_string: token.confirmation_string}) do
+      {:ok, result} -> {:ok, %{token | confirmation_string: result.confirmation_string}}
+      {:error, _reason} -> {:ok, token}
+    end
   end
 
   defp return_confirmation_string(token) do

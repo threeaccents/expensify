@@ -400,3 +400,25 @@
 - Tests: 6 passing — safe_to_spend computed correctly, broadcast fires on update, missing params return errors, invalid income returns error, month status recalculated with existing expenses
 - All 116 tests pass with `mix precommit` (pre-existing SQLite concurrency flakiness in currency_test is unrelated)
 - Screenshot: `screenshots/action-007-update-budget.png`
+
+## 2026-03-09 — action-008: Banzai action CheckBudgetAlerts + budget_alerts migration
+
+- Generated migration `create_budget_alerts` with `mix ecto.gen.migration create_budget_alerts`
+- Fields: id (binary_id PK), alert_type (text not null), sent_at (utc_datetime not null), effective_month (date not null), inserted_at (timestamps updated_at: false)
+- Added composite index on [alert_type, effective_month] and index on effective_month
+- Ran `mix ecto.migrate` and verified table exists in SQLite
+- Created `lib/expensify/budget/budget_alert.ex` Ecto schema with changeset, base_query/0, and for_scope/2
+- Created `lib/expensify/budget/actions/check_budget_alerts.ex` Banzai action with 6 steps:
+  - fetch_budget: queries current month HouseholdBudget; short-circuits if nil
+  - calculate_remaining: sums month expenses, computes remaining and percent_used; short-circuits if no budget
+  - check_thresholds: determines which of 80_percent, 500_remaining, 250_remaining alerts to send (skips already-sent ones)
+  - send_alerts: sends WhatsApp via Twilio to all authorized users for each new alert
+  - log_alert: inserts BudgetAlert records to prevent duplicate sends
+  - append_to_confirmation: appends "over budget" text to confirmation_string when remaining < 0
+- Wired `check_budget_alerts` as the final step inside `Actions.LogExpense`; errors are non-fatal (returns {:ok, token} on error to not break expense logging)
+- Added 3 new tests to `test/expensify/budget_test.exs`:
+  1. 80% threshold fires once when spending reaches 80%
+  2. Second expense at same threshold does not re-fire 80% alert
+  3. Over-budget text is appended to confirmation string
+- All 119 tests pass with `mix precommit` (pre-existing SQLite concurrency flakiness in currency_test is unrelated)
+- Screenshot: `screenshots/action-008-check-budget-alerts.png`
