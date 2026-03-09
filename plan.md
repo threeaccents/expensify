@@ -235,7 +235,7 @@ every coding session:
       "otp_hash stores bcrypt hash only — plaintext never persisted",
       "Write test: valid changeset passes"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "context-001",

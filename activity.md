@@ -122,3 +122,12 @@
 - Added base_query/0 and for_scope/2 per project conventions
 - Tests: 4 passing — valid changeset, rate of 0 returns error, negative rate returns error, missing required fields
 - Screenshot: `screenshots/schema-004-exchange-rate.png`
+
+## 2026-03-09 — schema-006: Ecto schema OTPSession
+
+- Created `lib/expensify/auth/otp_session.ex` mapping to `otp_sessions` table
+- Schema: id (binary_id PK), phone_number, otp_hash, attempt_count (default 0), expires_at, used_at, timestamps
+- changeset/2: requires phone_number, otp_hash, expires_at; otp_hash stores bcrypt hash only — plaintext never persisted
+- Added base_query/0 and for_scope/2 per project conventions
+- Tests: 3 passing — valid changeset passes, missing required fields return errors, otp_hash stores hash not plaintext
+- Screenshot: `screenshots/schema-006-otp-session.png`
