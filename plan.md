@@ -170,7 +170,7 @@ every coding session:
       "changeset/2: require name, phone_number, role; validate phone format E.164; validate role in [admin, member]",
       "Write test: valid changeset, invalid phone, invalid role"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "schema-002",

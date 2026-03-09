@@ -76,3 +76,12 @@
 - Ran `mix ecto.migrate` and verified table and index exist in SQLite
 - Confirmed dev server starts cleanly on localhost:4000
 - Screenshot: `screenshots/migration-007-create-agent-conversations.png`
+
+## 2026-03-08 — schema-001: Ecto schema AuthorizedUser
+
+- Created `lib/expensify/accounts/authorized_user.ex` mapping to `users` table
+- Schema: id (binary_id PK), name, phone_number, role, is_active, timestamps
+- changeset/2: requires name, phone_number, role; validates E.164 phone format; validates role in [admin, member]; unique_constraint on phone_number
+- Added base_query/0 and for_scope/2 per project conventions
+- Tests: 5 passing — valid changeset, invalid phone, invalid role, missing fields
+- Screenshot: `screenshots/schema-001-authorized-user.png`
