@@ -9,4 +9,13 @@ defmodule ExpensifyTest.ModelFactory do
       is_active: true
     }
   end
+
+  def exchange_rate_factory do
+    %Expensify.Currency.ExchangeRate{
+      from_currency: "NIO",
+      to_currency: "USD",
+      rate: Decimal.new("0.027"),
+      fetched_at: DateTime.utc_now()
+    }
+  end
 end

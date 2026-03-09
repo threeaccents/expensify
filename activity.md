@@ -156,6 +156,19 @@
 - Tests: 4 passing — valid signature dispatches, invalid signature 403, missing signature 403, unauthorized number gets rejection + 200
 - Screenshot: `screenshots/feature-002-twilio-webhook.png`
 
+## 2026-03-09 — action-001: Banzai action FetchExchangeRate + Currency context
+
+- Created `lib/expensify/actions/fetch_exchange_rate.ex` using Banzai with 4 steps: check_cache, fetch_from_api, persist_rate, return_rate
+- check_cache: queries exchange_rates for a record < 24h old for the given currency pair; sets `from_cache: true` if found
+- fetch_from_api: skips if from_cache; otherwise calls ExchangeRate-API v6 via Req.get with optional test plug injection
+- persist_rate: skips if from_cache; otherwise inserts a new ExchangeRate record
+- Created `lib/expensify/currency.ex` context module with `current_rate(from, to) :: {:ok, Decimal.t()} | {:error, reason}`
+- Added `exchange_rate_factory` to `test/support/model_factory.ex`
+- Added `add_exchange_rate/3` helper to `test/support/context_factory.ex`
+- Tests: 3 passing — cache hit returns cached rate without API call; stale cache triggers API + new record; no cache triggers API + inserts record
+- All 49 tests pass with `mix precommit`
+- Screenshot: `screenshots/action-001-fetch-exchange-rate.png`
+
 ## 2026-03-09 — feature-001: Twilio outbound helper
 
 - Created `lib/expensify/notifications/twilio.ex` with `send_whatsapp/2` function

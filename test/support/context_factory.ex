@@ -6,6 +6,11 @@ defmodule ExpensifyTest.ContextFactory do
     Map.put(context, key, model)
   end
 
+  def add_exchange_rate(context, key, opts \\ []) do
+    model = insert(:exchange_rate, opts)
+    Map.put(context, key, model)
+  end
+
   ######################################################
   ## Internal Helpers ##
   #######################################################

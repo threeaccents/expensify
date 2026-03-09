@@ -293,7 +293,7 @@ every coding session:
       "Context wrapper lib/popoyo/currency.ex: current_rate(from, to) :: {:ok, Decimal.t()} | {:error, reason}",
       "Write test: cache hit skips API call; cache miss inserts new rate record"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-002",

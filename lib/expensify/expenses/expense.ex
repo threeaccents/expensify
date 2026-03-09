@@ -44,7 +44,14 @@ defmodule Expensify.Expenses.Expense do
       :category_id,
       :logged_by_user_id
     ])
-    |> validate_required([:amount_usd, :amount_original, :original_currency, :source, :occurred_at, :logged_by_user_id])
+    |> validate_required([
+      :amount_usd,
+      :amount_original,
+      :original_currency,
+      :source,
+      :occurred_at,
+      :logged_by_user_id
+    ])
     |> validate_inclusion(:source, @valid_sources)
   end
 
