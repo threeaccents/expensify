@@ -28,6 +28,67 @@ defmodule Expensify.AuthTest do
     Application.put_env(:expensify, :req_twilio_plug, {Req.Test, :twilio_stub})
   end
 
+  describe "verify_otp/2" do
+    setup ctx do
+      ctx
+      |> add_authorized_user(:user, phone_number: "+15055559999", name: "Bob", role: "member")
+    end
+
+    defp insert_session(phone, otp_code, opts \\ []) do
+      expires_offset = Keyword.get(opts, :expires_offset, 600)
+      attempt_count = Keyword.get(opts, :attempt_count, 0)
+      used_at = Keyword.get(opts, :used_at, nil)
+
+      expires_at =
+        DateTime.add(DateTime.utc_now(), expires_offset, :second) |> DateTime.truncate(:second)
+
+      Expensify.Repo.insert!(%Expensify.Auth.OTPSession{
+        phone_number: phone,
+        otp_hash: Bcrypt.hash_pwd_salt(otp_code),
+        expires_at: expires_at,
+        attempt_count: attempt_count,
+        used_at: used_at
+      })
+    end
+
+    test "correct code returns {:ok, user}", ctx do
+      insert_session(ctx.user.phone_number, "123456")
+      assert {:ok, user} = Auth.verify_otp(ctx.user.phone_number, "123456")
+      assert user.id == ctx.user.id
+    end
+
+    test "correct code marks the session as used", ctx do
+      session = insert_session(ctx.user.phone_number, "654321")
+      Auth.verify_otp(ctx.user.phone_number, "654321")
+
+      updated = Expensify.Repo.get!(Expensify.Auth.OTPSession, session.id)
+      assert updated.used_at != nil
+    end
+
+    test "wrong code returns {:error, :invalid_code}", ctx do
+      insert_session(ctx.user.phone_number, "111111")
+      assert {:error, :invalid_code} = Auth.verify_otp(ctx.user.phone_number, "999999")
+    end
+
+    test "wrong code increments attempt_count", ctx do
+      session = insert_session(ctx.user.phone_number, "111111")
+      Auth.verify_otp(ctx.user.phone_number, "999999")
+
+      updated = Expensify.Repo.get!(Expensify.Auth.OTPSession, session.id)
+      assert updated.attempt_count == 1
+    end
+
+    test "expired session returns {:error, :expired}", ctx do
+      insert_session(ctx.user.phone_number, "123456", expires_offset: -60)
+      assert {:error, :expired} = Auth.verify_otp(ctx.user.phone_number, "123456")
+    end
+
+    test "5 wrong attempts returns {:error, :locked}", ctx do
+      insert_session(ctx.user.phone_number, "111111", attempt_count: 4)
+      assert {:error, :locked} = Auth.verify_otp(ctx.user.phone_number, "999999")
+    end
+  end
+
   describe "send_otp/1" do
     setup ctx do
       ctx

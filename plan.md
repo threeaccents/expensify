@@ -420,7 +420,7 @@ every coding session:
       "Context entry in lib/popoyo/auth.ex: verify_otp(phone, code) :: {:ok, user} | {:error, reason}",
       "Write test: correct code succeeds; wrong code increments attempts; expired returns :expired; 5 wrong attempts returns :locked"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "liveview-001",

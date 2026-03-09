@@ -259,6 +259,20 @@
 - All 68 tests pass with `mix precommit`
 - Screenshot: `screenshots/feature-006-bank-transfer-screenshot.png`
 
+## 2026-03-09 — action-006: Banzai action VerifyOTP + Auth context
+
+- Created `lib/expensify/auth/actions/verify_otp.ex` using Banzai with 6 steps: lookup_session, check_expiry, increment_attempts, verify_hash, mark_used, load_user
+- lookup_session: finds most recent unexpired unused OTP session for phone; returns {:error, :expired} if session exists but expired, {:error, :not_found} if no session at all
+- check_expiry: secondary expiry guard on the found session
+- increment_attempts: increments attempt_count; returns {:error, :locked} if new count exceeds 5
+- verify_hash: calls Bcrypt.verify_pass; returns {:error, :invalid_code} on mismatch or {:error, :locked} if at 5 attempts
+- mark_used: sets used_at = now on successful verification
+- load_user: loads authorized user via Accounts.get_authorized_user_by_phone
+- Added `verify_otp(phone, code) :: {:ok, user} | {:error, reason}` to `lib/expensify/auth.ex`
+- Tests: 6 passing — correct code returns user, session marked used, wrong code returns :invalid_code, wrong code increments attempts, expired returns :expired, 5 wrong attempts returns :locked
+- All 79 tests pass with `mix precommit`
+- Screenshot: `screenshots/action-006-verify-otp.png`
+
 ## 2026-03-09 — action-005: Banzai action SendOTP + Auth context
 
 - Created `lib/expensify/auth/actions/send_otp.ex` using Banzai with 7 steps: validate_phone, check_authorized, check_rate_limit, generate_otp, hash_otp, persist_otp_session, send_whatsapp
