@@ -10,7 +10,14 @@ defmodule Expensify.Expenses.CategoryTest do
     end
 
     test "valid changeset with all fields" do
-      changeset = Category.changeset(%Category{}, %{name: "Food", emoji: "🍽️", color: "#EF4444", is_system: true})
+      changeset =
+        Category.changeset(%Category{}, %{
+          name: "Food",
+          emoji: "🍽️",
+          color: "#EF4444",
+          is_system: true
+        })
+
       assert changeset.valid?
     end
 

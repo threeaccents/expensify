@@ -94,3 +94,12 @@
 - Added base_query/0 and for_scope/2 per project conventions
 - Tests: 4 passing — valid changeset, all fields, missing name, duplicate name error
 - Screenshot: `screenshots/schema-002-category.png`
+
+## 2026-03-09 — schema-003: Ecto schema Merchant
+
+- Created `lib/expensify/expenses/merchant.ex` mapping to `merchants` table
+- Schema: id (binary_id PK), name, category_id (belongs_to Category), times_seen (default 0), last_seen_at, timestamps
+- changeset/2: normalizes name via String.trim |> String.downcase before casting; validates required name; unique_constraint on name
+- Added base_query/0 and for_scope/2 per project conventions
+- Tests: 5 passing — valid changeset, missing name, name normalized to lowercase, duplicate name error, duplicate with different casing caught after normalization
+- Screenshot: `screenshots/schema-003-merchant.png`

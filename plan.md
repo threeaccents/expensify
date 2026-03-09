@@ -196,7 +196,7 @@ every coding session:
       "Add unique_constraint on name",
       "Write test: name is normalized, duplicate normalized name returns error"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "schema-004",
