@@ -144,7 +144,7 @@ every coding session:
       "Add index on phone_number",
       "Run migration and verify"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "migration-007",

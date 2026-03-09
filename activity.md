@@ -58,3 +58,12 @@
 - Ran `mix ecto.migrate` and verified table and indexes exist in SQLite
 - Confirmed dev server starts cleanly on localhost:4000
 - Screenshot: `screenshots/migration-005-create-expenses.png`
+
+## 2026-03-08 — migration-006: Create otp_sessions table
+
+- Generated migration `create_otp_sessions` with `mix ecto.gen.migration create_otp_sessions`
+- Fields: id (binary_id PK), phone_number (text not null), otp_hash (text not null), attempt_count (integer default 0), expires_at (utc_datetime not null), used_at (utc_datetime nullable), timestamps
+- Added index on phone_number
+- Ran `mix ecto.migrate` and verified table and index exist in SQLite
+- Confirmed dev server starts cleanly on localhost:4000
+- Screenshot: `screenshots/migration-006-create-otp-sessions.png`
