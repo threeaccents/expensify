@@ -40,3 +40,12 @@
 - Ran `mix ecto.migrate` and verified table and indexes exist in SQLite
 - Confirmed dev server starts cleanly on localhost:4000
 - Screenshot: `screenshots/migration-003-create-merchants.png`
+
+## 2026-03-08 — migration-004: Create exchange_rates table
+
+- Generated migration `create_exchange_rates` with `mix ecto.gen.migration create_exchange_rates`
+- Fields: id (binary_id PK), from_currency (text not null), to_currency (text not null), rate (decimal 10,6 not null), fetched_at (utc_datetime not null), timestamps
+- Added composite index on [from_currency, to_currency, fetched_at]
+- Ran `mix ecto.migrate` and verified table and index exist in SQLite
+- Confirmed dev server starts cleanly on localhost:4000
+- Screenshot: `screenshots/migration-004-create-exchange-rates.png`

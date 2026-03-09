@@ -118,7 +118,7 @@ every coding session:
       "Add index on [from_currency, to_currency, fetched_at desc]",
       "Run migration and verify"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "migration-005",
