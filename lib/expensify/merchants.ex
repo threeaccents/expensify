@@ -1,5 +1,5 @@
 defmodule Expensify.Merchants do
-  alias Expensify.Actions.SaveMerchantCategory
+  alias Expensify.Merchants.Actions.SaveMerchantCategory
 
   def save_category(merchant_name, category_name) do
     case SaveMerchantCategory.perform(%{

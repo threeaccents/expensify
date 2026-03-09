@@ -16,6 +16,8 @@ always assume an implementation exists. Read the code first before generating ne
 
 Work on exactly ONE task: implement the change.
 
+After implementing make sure all tests pass
+
 After implementing, use Playwright to:
 1. Navigate to the local server URL
 2. Take a screenshot and save it as screenshots/[task-name].png
@@ -27,6 +29,8 @@ Update that task's passes in plan.md from false to true.
 Make one git commit for that task only with a clear message.
 
 Do not git init, do not change remotes, do not push.
+
+kill any server you started 
 
 ONLY WORK ON A SINGLE TASK.
 

@@ -1,4 +1,4 @@
-defmodule Expensify.Actions.UpdateAuthorizedUser do
+defmodule Expensify.Accounts.Actions.UpdateAuthorizedUser do
   use Banzai
 
   alias Expensify.Accounts.AuthorizedUser

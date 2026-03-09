@@ -1,4 +1,4 @@
-defmodule Expensify.Actions.SaveMerchantCategory do
+defmodule Expensify.Merchants.Actions.SaveMerchantCategory do
   use Banzai
 
   import Ecto.Query

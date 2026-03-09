@@ -13,6 +13,12 @@ This is a web application written using the Phoenix web framework.
 - for example banzai action look at the create client in this codebase
 ```
 
+### Action file structure
+- Each context has its own `actions/` subfolder: `lib/expensify/<context>/actions/`
+- Action modules are namespaced under their context: `Expensify.<Context>.Actions.<ActionName>`
+- Example: an action for the `Accounts` context lives at `lib/expensify/accounts/actions/create_authorized_user.ex` with module `Expensify.Accounts.Actions.CreateAuthorizedUser`
+- **Never** place actions in a top-level `lib/expensify/actions/` folder
+
 - Write tests at the context level
 - For tests use our context factory helpers (`add_*` functions), **never** use standalone factory modules like ExMachina
 - For any entity that is missing context helper create it

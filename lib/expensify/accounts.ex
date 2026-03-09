@@ -2,8 +2,8 @@ defmodule Expensify.Accounts do
   import Ecto.Query
 
   alias Expensify.Accounts.AuthorizedUser
-  alias Expensify.Actions.CreateAuthorizedUser
-  alias Expensify.Actions.UpdateAuthorizedUser
+  alias Expensify.Accounts.Actions.CreateAuthorizedUser
+  alias Expensify.Accounts.Actions.UpdateAuthorizedUser
   alias Expensify.Repo
 
   def get_authorized_user_by_phone(phone) do

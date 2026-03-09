@@ -1,6 +1,8 @@
 defmodule Expensify.Merchants.MerchantTest do
   use Expensify.DataCase, async: true
 
+  import ExpensifyTest.ContextFactory
+
   alias Expensify.Merchants.Merchant
   alias Expensify.Repo
 
@@ -22,15 +24,15 @@ defmodule Expensify.Merchants.MerchantTest do
       assert Ecto.Changeset.get_field(changeset, :name) == "el tucan"
     end
 
-    test "duplicate normalized name returns error" do
-      {:ok, _} = Repo.insert(Merchant.changeset(%Merchant{}, %{name: "La Cantina"}))
+    test "duplicate normalized name returns error", ctx do
+      add_merchant(ctx, :existing, name: "la cantina")
 
       {:error, changeset} = Repo.insert(Merchant.changeset(%Merchant{}, %{name: "La Cantina"}))
       assert "has already been taken" in errors_on(changeset).name
     end
 
-    test "duplicate with different casing is also caught after normalization" do
-      {:ok, _} = Repo.insert(Merchant.changeset(%Merchant{}, %{name: "Surfer Bar"}))
+    test "duplicate with different casing is also caught after normalization", ctx do
+      add_merchant(ctx, :existing, name: "surfer bar")
 
       {:error, changeset} = Repo.insert(Merchant.changeset(%Merchant{}, %{name: "SURFER BAR"}))
       assert "has already been taken" in errors_on(changeset).name

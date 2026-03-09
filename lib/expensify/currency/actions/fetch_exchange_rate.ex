@@ -1,4 +1,4 @@
-defmodule Expensify.Actions.FetchExchangeRate do
+defmodule Expensify.Currency.Actions.FetchExchangeRate do
   use Banzai
 
   import Ecto.Query
