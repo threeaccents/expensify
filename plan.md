@@ -392,7 +392,7 @@ every coding session:
       "Fall back to clarifying question if parsing fails",
       "End-to-end test with a sample transfer screenshot image"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-005",

@@ -378,6 +378,181 @@ defmodule ExpensifyWeb.TwilioControllerTest do
     end
   end
 
+  describe "bank transfer screenshot parsing" do
+    test "bank transfer screenshot: expense logged with sender as merchant", ctx do
+      ctx =
+        add_authorized_user(ctx, :user,
+          phone_number: "+15557654321",
+          name: "Test User",
+          role: "member"
+        )
+
+      parent = self()
+
+      twilio_plug = fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        send(parent, {:twilio_called, body})
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(201, Jason.encode!(%{"sid" => "test_sid"}))
+      end
+
+      Application.put_env(:expensify, :req_twilio_plug, twilio_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_twilio_plug) end)
+
+      media_plug = fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("image/jpeg")
+        |> Plug.Conn.send_resp(200, "fake_transfer_image_bytes")
+      end
+
+      Application.put_env(:expensify, :req_media_plug, media_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_media_plug) end)
+
+      counter = :counters.new(1, [])
+
+      gemini_plug = fn conn ->
+        n = :counters.get(counter, 1)
+        :counters.add(counter, 1, 1)
+
+        body =
+          case n do
+            0 ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [
+                        %{
+                          "text" =>
+                            ~s({"type": "transfer", "sender": "Banco Lafise", "amount": 150.00, "currency": "USD", "date": "2026-03-09"})
+                        }
+                      ]
+                    }
+                  }
+                ]
+              })
+
+            1 ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [
+                        %{
+                          "functionCall" => %{
+                            "name" => "log_expense",
+                            "args" => %{
+                              "merchant_name" => "Banco Lafise",
+                              "amount" => 150.00,
+                              "currency" => "USD"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              })
+
+            _ ->
+              Jason.encode!(%{
+                "candidates" => [
+                  %{
+                    "content" => %{
+                      "role" => "model",
+                      "parts" => [%{"text" => "Logged $150.00 transfer from Banco Lafise ✓"}]
+                    }
+                  }
+                ]
+              })
+          end
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, body)
+      end
+
+      Application.put_env(:expensify, :req_gemini_plug, gemini_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_gemini_plug) end)
+
+      params = %{
+        "From" => "whatsapp:#{ctx.user.phone_number}",
+        "Body" => "",
+        "NumMedia" => "1",
+        "MediaUrl0" => "https://api.twilio.com/media/transfer123"
+      }
+
+      conn = build_conn_with_signature(ctx.conn, params)
+      conn = post(conn, ~p"/webhooks/twilio", params)
+
+      assert response(conn, 200)
+
+      expenses = Expensify.Repo.all(Expensify.Expenses.Expense)
+      assert length(expenses) == 1
+
+      assert_receive {:twilio_called, _body}
+    end
+
+    test "bank transfer screenshot: sends fallback when OCR parsing fails", ctx do
+      ctx =
+        add_authorized_user(ctx, :user,
+          phone_number: "+15557654322",
+          name: "Test User",
+          role: "member"
+        )
+
+      parent = self()
+
+      twilio_plug = fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        send(parent, {:twilio_called, body})
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(201, Jason.encode!(%{"sid" => "test_sid"}))
+      end
+
+      Application.put_env(:expensify, :req_twilio_plug, twilio_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_twilio_plug) end)
+
+      media_plug = fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("image/jpeg")
+        |> Plug.Conn.send_resp(200, "fake_transfer_image_bytes")
+      end
+
+      Application.put_env(:expensify, :req_media_plug, media_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_media_plug) end)
+
+      gemini_plug = fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, Jason.encode!(%{"candidates" => []}))
+      end
+
+      Application.put_env(:expensify, :req_gemini_plug, gemini_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_gemini_plug) end)
+
+      params = %{
+        "From" => "whatsapp:#{ctx.user.phone_number}",
+        "Body" => "",
+        "NumMedia" => "1",
+        "MediaUrl0" => "https://api.twilio.com/media/bad_transfer"
+      }
+
+      conn = build_conn_with_signature(ctx.conn, params)
+      conn = post(conn, ~p"/webhooks/twilio", params)
+
+      assert response(conn, 200)
+      assert_receive {:twilio_called, body}
+      assert URI.decode_www_form(body) =~ "could not read"
+    end
+  end
+
   describe "merchant memory" do
     test "first unknown merchant triggers clarifying question", ctx do
       ctx =

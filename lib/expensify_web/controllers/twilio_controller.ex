@@ -46,7 +46,7 @@ defmodule ExpensifyWeb.TwilioController do
   defp handle_media_message(phone, media_url, user) do
     case ReceiptOCR.extract(media_url) do
       {:ok, result} ->
-        message = build_receipt_message(result)
+        message = build_media_message(result)
         Agent.dispatch(phone, message, user)
 
       {:error, _reason} ->
@@ -55,6 +55,29 @@ defmodule ExpensifyWeb.TwilioController do
           "I could not read that receipt — what was the amount and merchant?"
         )
     end
+  end
+
+  defp build_media_message(%{"type" => "transfer"} = result) do
+    build_transfer_message(result)
+  end
+
+  defp build_media_message(result) do
+    build_receipt_message(result)
+  end
+
+  defp build_transfer_message(result) do
+    sender = result["sender"] || "Unknown sender"
+    amount = result["amount"]
+    currency = result["currency"] || "USD"
+    date = result["date"]
+
+    currency_symbol = if currency == "NIO", do: "C$", else: "$"
+
+    parts = ["Bank transfer from #{sender}"]
+    parts = if amount, do: parts ++ ["#{currency_symbol}#{amount}"], else: parts
+    parts = if date, do: parts ++ ["on #{date}"], else: parts
+
+    Enum.join(parts, " - ")
   end
 
   defp build_receipt_message(result) do

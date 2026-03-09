@@ -3,9 +3,15 @@ defmodule Expensify.Agent.ReceiptOCR do
 
   @base_url "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
-  @ocr_prompt """
-  This is a receipt or payment confirmation image. Extract the following information and respond with ONLY a JSON object, no markdown, no explanation:
-  {"merchant": "the merchant or store name", "amount": 12.50, "currency": "USD or NIO", "date": "ISO 8601 date if visible, otherwise null"}
+  @unified_prompt """
+  Analyze this image carefully. First, determine if it shows a bank transfer or transaction (look for keywords like: transferencia, transfer, banco, wire, remittance, transaction ID, account number, IBAN, routing, enviado, recibido).
+
+  If it IS a bank transfer, respond with ONLY this JSON (no markdown, no explanation):
+  {"type": "transfer", "sender": "sender name or originating bank/person", "amount": 12.50, "currency": "USD or NIO", "date": "ISO 8601 date if visible, otherwise null"}
+
+  If it is NOT a bank transfer (regular receipt, invoice, or purchase), respond with ONLY this JSON (no markdown, no explanation):
+  {"type": "receipt", "merchant": "the merchant or store name", "amount": 12.50, "currency": "USD or NIO", "date": "ISO 8601 date if visible, otherwise null"}
+
   If you cannot determine a field, use null.
   """
 
@@ -55,7 +61,7 @@ defmodule Expensify.Agent.ReceiptOCR do
           "role" => "user",
           "parts" => [
             %{"inlineData" => %{"mimeType" => mime_type, "data" => Base.encode64(image_bytes)}},
-            %{"text" => @ocr_prompt}
+            %{"text" => @unified_prompt}
           ]
         }
       ]

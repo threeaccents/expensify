@@ -245,6 +245,20 @@
 - All 66 tests pass with `mix precommit`
 - Screenshot: `screenshots/feature-005-receipt-ocr.png`
 
+## 2026-03-09 — feature-006: Bank transfer screenshot parsing
+
+- Extended `lib/expensify/agent/receipt_ocr.ex` to use a unified Gemini prompt that detects both receipts and bank transfers in a single API call
+- Replaced `@ocr_prompt` with `@unified_prompt`: asks Gemini to check for bank transfer keywords (transferencia, transfer, banco, wire, remittance, IBAN, etc.) and return `{"type": "transfer", "sender": ...}` or `{"type": "receipt", "merchant": ...}` accordingly
+- Updated `lib/expensify_web/controllers/twilio_controller.ex`:
+  - Replaced `handle_media_message` to call `build_media_message/1` which dispatches on the `"type"` field
+  - Added `build_transfer_message/1` that formats "Bank transfer from {sender}" messages for the agent
+  - Retained existing `build_receipt_message/1` for regular receipts
+- Added 2 new tests in `test/expensify_web/controllers/twilio_controller_test.exs` under `describe "bank transfer screenshot parsing"`:
+  1. `bank transfer screenshot: expense logged with sender as merchant` — mocks Gemini OCR to return transfer JSON, agent logs expense; asserts DB row created
+  2. `bank transfer screenshot: sends fallback when OCR parsing fails` — Gemini returns empty candidates; asserts fallback "could not read" message sent
+- All 68 tests pass with `mix precommit`
+- Screenshot: `screenshots/feature-006-bank-transfer-screenshot.png`
+
 ## 2026-03-09 — action-003: Banzai action LogExpense + Expenses context
 
 - Created `lib/expensify/expenses/actions/log_expense.ex` using Banzai with 6 steps: resolve_merchant, resolve_category, convert_currency, persist_expense, broadcast_to_dashboard, return_confirmation_string
