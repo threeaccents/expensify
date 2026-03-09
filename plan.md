@@ -264,7 +264,7 @@ every coding session:
       "Return {:ok, message_sid} or {:error, reason}",
       "Write unit test that stubs Req and asserts correct payload shape"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "feature-002",

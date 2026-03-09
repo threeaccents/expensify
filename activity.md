@@ -141,3 +141,14 @@
 - Removed unused `check_associations/3` from ContextFactory to fix warnings-as-errors
 - Tests: 7 passing at context level — happy path and :not_found case covered
 - Screenshot: `screenshots/context-001-accounts.png`
+
+## 2026-03-09 — feature-001: Twilio outbound helper
+
+- Created `lib/expensify/notifications/twilio.ex` with `send_whatsapp/2` function
+- Uses `Req.post` to POST to Twilio Messages API (`/2010-04-01/Accounts/{sid}/Messages.json`)
+- Loads credentials from `Application.get_env(:expensify, :twilio)` (account_sid, auth_token, from_number)
+- Prefixes To/From numbers with `whatsapp:` for WhatsApp delivery
+- Returns `{:ok, message_sid}` on success or `{:error, reason}` on failure
+- Supports test stubbing via `Application.get_env(:expensify, :req_twilio_plug)` injected Req plug
+- Tests: 3 passing — success returns sid, API error returns error tuple, form fields verified
+- Screenshot: `screenshots/feature-001-twilio-helper.png`
