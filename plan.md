@@ -538,7 +538,7 @@ every coding session:
       "Subscribe to PubSub 'budget:updated' and re-render progress bar live",
       "Write test: updating budget recalculates and re-renders progress bar; over-budget shows red status"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "testing-001",

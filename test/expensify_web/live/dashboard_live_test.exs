@@ -130,4 +130,112 @@ defmodule ExpensifyWeb.DashboardLiveTest do
       assert html =~ "pharmacy"
     end
   end
+
+  describe "budget panel" do
+    setup ctx do
+      ctx
+      |> add_authorized_user(:user, role: "member")
+    end
+
+    test "shows no-budget message when no budget set", %{conn: conn, user: user} do
+      conn = logged_in_conn(conn, user)
+      {:ok, _view, html} = live(conn, ~p"/")
+
+      assert html =~ "No budget set for this month"
+    end
+
+    test "shows budget progress bar with on track status", %{conn: conn, user: user} do
+      conn = logged_in_conn(conn, user)
+
+      %{}
+      |> add_household_budget(:budget,
+        monthly_income_usd: Decimal.new("3000.00"),
+        monthly_savings_goal_usd: Decimal.new("500.00"),
+        safe_to_spend_usd: Decimal.new("2500.00")
+      )
+
+      {:ok, _view, html} = live(conn, ~p"/")
+
+      assert html =~ "On track"
+      assert html =~ "budget-progress-bar"
+    end
+
+    test "updating budget recalculates and re-renders progress bar", %{conn: conn, user: user} do
+      conn = logged_in_conn(conn, user)
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      view
+      |> element("#edit-budget-btn")
+      |> render_click()
+
+      assert has_element?(view, "#budget-form")
+
+      view
+      |> form("#budget-form", %{
+        "budget_form" => %{
+          "monthly_income_usd" => "2000",
+          "monthly_savings_goal_usd" => "200"
+        }
+      })
+      |> render_submit()
+
+      html = render(view)
+
+      assert html =~ "$1800.00"
+      assert html =~ "On track"
+    end
+
+    test "over-budget shows red badge", %{conn: conn, user: user} do
+      conn = logged_in_conn(conn, user)
+
+      ctx =
+        %{}
+        |> add_category(:cat, name: "Food", emoji: "🍔")
+        |> add_merchant(:merchant, name: "supermarket", category: :cat)
+        |> add_household_budget(:budget,
+          monthly_income_usd: Decimal.new("100.00"),
+          monthly_savings_goal_usd: Decimal.new("0.00"),
+          safe_to_spend_usd: Decimal.new("100.00")
+        )
+
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      add_expense(%{}, :exp,
+        logged_by: user,
+        merchant: ctx.merchant,
+        category: ctx.cat,
+        amount_usd: Decimal.new("150.00"),
+        amount_original: Decimal.new("150.00"),
+        original_currency: "USD",
+        occurred_at: now
+      )
+
+      {:ok, _view, html} = live(conn, ~p"/")
+
+      assert html =~ "over budget"
+    end
+
+    test "budget PubSub update re-renders progress bar", %{conn: conn, user: user} do
+      conn = logged_in_conn(conn, user)
+      {:ok, view, _html} = live(conn, ~p"/")
+
+      %{}
+      |> add_household_budget(:budget,
+        monthly_income_usd: Decimal.new("5000.00"),
+        monthly_savings_goal_usd: Decimal.new("1000.00"),
+        safe_to_spend_usd: Decimal.new("4000.00")
+      )
+
+      Phoenix.PubSub.broadcast(
+        Expensify.PubSub,
+        "budget:updated",
+        {:budget_updated, %{id: "some-id"}}
+      )
+
+      html = render(view)
+
+      assert html =~ "On track"
+      assert html =~ "budget-progress-bar"
+    end
+  end
 end

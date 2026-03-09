@@ -422,3 +422,22 @@
   3. Over-budget text is appended to confirmation string
 - All 119 tests pass with `mix precommit` (pre-existing SQLite concurrency flakiness in currency_test is unrelated)
 - Screenshot: `screenshots/action-008-check-budget-alerts.png`
+
+## 2026-03-09 — liveview-006: LiveView Budget panel embedded in DashboardLive
+
+- Created `lib/expensify_web/live/forms/budget_form.ex` — embedded schema with monthly_income_usd and monthly_savings_goal_usd fields; validates income > 0 and savings_goal >= 0
+- Updated `lib/expensify_web/live/pages/dashboard_live.ex`:
+  - Added alias for `Expensify.Budget` and `ExpensifyWeb.Forms.BudgetForm`
+  - Subscribes to PubSub `"budget:updated"` on connect; `handle_info/2` for `{:budget_updated, _}` calls `load_dashboard_data`
+  - `load_dashboard_data` now loads `Budget.current_budget()` and computes `budget_status` (pct_used, remaining, over_budget)
+  - Added `editing_budget` and `budget_form` assigns; `handle_event` for `edit_budget`, `cancel_budget_edit`, `save_budget`
+  - `save_budget` validates the form, calls `Budget.update/1`, then reloads dashboard data
+  - Renders: progress bar (green when on-track, red when over budget), savings goal status badge ("On track" or "$X over budget"), income/savings goal info, inline edit form
+- Added 5 new tests in `test/expensify_web/live/dashboard_live_test.exs` under `describe "budget panel"`:
+  1. Shows no-budget message when no budget set
+  2. Shows progress bar with "On track" badge when budget exists
+  3. Updating budget via inline edit form recalculates and re-renders progress bar (safe_to_spend shown)
+  4. Over-budget scenario shows red "over budget" badge
+  5. Budget PubSub update re-renders progress bar live
+- All 124 tests pass with `mix precommit`
+- Screenshot: `screenshots/liveview-006-budget-panel.png`
