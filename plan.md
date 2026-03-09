@@ -406,7 +406,7 @@ every coding session:
       "Context entry in lib/popoyo/auth.ex: send_otp(phone) :: {:ok, :sent} | {:error, reason}",
       "Write test: valid phone sends OTP; unauthorized phone returns :not_authorized; 6th request in window returns :rate_limited"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-006",

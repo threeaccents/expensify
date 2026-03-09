@@ -32,6 +32,21 @@ defmodule ExpensifyTest.ContextFactory do
     Map.put(context, key, model)
   end
 
+  def add_otp_session(context, key, opts \\ []) do
+    opts = build_params(context, [:authorized_user], opts)
+
+    attrs =
+      if Keyword.has_key?(opts, :authorized_user) do
+        user = opts[:authorized_user]
+        opts |> Keyword.put(:phone_number, user.phone_number) |> Keyword.delete(:authorized_user)
+      else
+        opts
+      end
+
+    model = insert(:otp_session, attrs)
+    Map.put(context, key, model)
+  end
+
   def add_expense(context, key, opts \\ []) do
     opts = build_params(context, [:merchant, :category, :logged_by], opts)
 

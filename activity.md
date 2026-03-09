@@ -259,6 +259,23 @@
 - All 68 tests pass with `mix precommit`
 - Screenshot: `screenshots/feature-006-bank-transfer-screenshot.png`
 
+## 2026-03-09 — action-005: Banzai action SendOTP + Auth context
+
+- Created `lib/expensify/auth/actions/send_otp.ex` using Banzai with 7 steps: validate_phone, check_authorized, check_rate_limit, generate_otp, hash_otp, persist_otp_session, send_whatsapp
+- validate_phone: checks E.164 format via regex; returns {:error, :invalid_phone} if invalid
+- check_authorized: calls Accounts.get_authorized_user_by_phone; returns {:error, :not_authorized} if not found
+- check_rate_limit: counts OTP sessions for phone in last 15 minutes; returns {:error, :rate_limited} if >= 5
+- generate_otp: generates cryptographically seeded 6-digit code padded with leading zeros
+- hash_otp: hashes the code with Bcrypt.hash_pwd_salt
+- persist_otp_session: inserts OTPSession with expires_at = now + 10 minutes
+- send_whatsapp: sends OTP via Twilio WhatsApp with message "Your Popoyo login code is: XXXXXX. Expires in 10 minutes."
+- Created `lib/expensify/auth.ex` context with `send_otp(phone) :: {:ok, :sent} | {:error, reason}`
+- Added `otp_session_factory` to `test/support/model_factory.ex`
+- Added `add_otp_session/3` helper to `test/support/context_factory.ex`
+- Tests: 5 passing — valid phone sends OTP + creates DB session, unauthorized phone returns :not_authorized, invalid phone format returns :invalid_phone, 6th request in 15-min window returns :rate_limited
+- All 73 tests pass with `mix precommit`
+- Screenshot: `screenshots/action-005-send-otp.png`
+
 ## 2026-03-09 — action-003: Banzai action LogExpense + Expenses context
 
 - Created `lib/expensify/expenses/actions/log_expense.ex` using Banzai with 6 steps: resolve_merchant, resolve_category, convert_currency, persist_expense, broadcast_to_dashboard, return_confirmation_string

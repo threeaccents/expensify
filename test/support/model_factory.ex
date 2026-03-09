@@ -44,4 +44,13 @@ defmodule ExpensifyTest.ModelFactory do
       occurred_at: DateTime.utc_now()
     }
   end
+
+  def otp_session_factory do
+    %Expensify.Auth.OTPSession{
+      phone_number: sequence(:phone_number, &"+1555000#{String.pad_leading("#{&1}", 4, "0")}"),
+      otp_hash: Bcrypt.hash_pwd_salt("123456"),
+      attempt_count: 0,
+      expires_at: DateTime.add(DateTime.utc_now(), 600, :second) |> DateTime.truncate(:second)
+    }
+  end
 end
