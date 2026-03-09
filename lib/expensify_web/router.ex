@@ -14,10 +14,21 @@ defmodule ExpensifyWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :webhooks do
+    plug :accepts, ["html", "json"]
+    plug :fetch_session
+  end
+
   scope "/", ExpensifyWeb do
     pipe_through :browser
 
     get "/", PageController, :home
+  end
+
+  scope "/webhooks", ExpensifyWeb do
+    pipe_through :webhooks
+
+    post "/twilio", TwilioController, :inbound
   end
 
   # Other scopes may use custom stacks.

@@ -7,11 +7,13 @@ end
 config :expensify, ExpensifyWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
-config :expensify, :twilio,
-  account_sid: System.get_env("TWILIO_ACCOUNT_SID"),
-  auth_token: System.get_env("TWILIO_AUTH_TOKEN"),
-  from_number: System.get_env("TWILIO_FROM_NUMBER"),
-  auth_secret: System.get_env("TWILIO_AUTH_SECRET")
+if config_env() != :test do
+  config :expensify, :twilio,
+    account_sid: System.get_env("TWILIO_ACCOUNT_SID"),
+    auth_token: System.get_env("TWILIO_AUTH_TOKEN"),
+    from_number: System.get_env("TWILIO_FROM_NUMBER"),
+    auth_secret: System.get_env("TWILIO_AUTH_SECRET")
+end
 
 config :expensify, :gemini, api_key: System.get_env("GEMINI_API_KEY")
 

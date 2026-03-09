@@ -1,5 +1,5 @@
 defmodule Expensify.Notifications.TwilioTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Expensify.Notifications.Twilio
 

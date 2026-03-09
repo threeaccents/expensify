@@ -279,7 +279,7 @@ every coding session:
       "Dispatch to agent pipeline (stub returning :ok for now); always return 200 to Twilio",
       "Write tests: valid signature dispatches; invalid signature returns 403; unauthorized number gets rejection"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-001",

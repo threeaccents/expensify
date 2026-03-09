@@ -23,6 +23,12 @@ config :swoosh, :api_client, false
 # Configure Oban for testing
 config :expensify, Oban, testing: :inline
 
+config :expensify, :twilio,
+  account_sid: "test_account_sid",
+  auth_token: "test_auth_token",
+  from_number: "+15005550006",
+  auth_secret: "test_auth_secret"
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

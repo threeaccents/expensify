@@ -142,6 +142,20 @@
 - Tests: 7 passing at context level — happy path and :not_found case covered
 - Screenshot: `screenshots/context-001-accounts.png`
 
+## 2026-03-09 — feature-002: Twilio webhook controller
+
+- Created `lib/expensify_web/controllers/twilio_controller.ex` with `inbound/2` action
+- Validates Twilio X-Twilio-Signature header via HMAC-SHA1 (returns 403 if invalid or missing)
+- Parses `From`, `Body`, `NumMedia`, `MediaUrl0` params; strips `whatsapp:` prefix from phone
+- Looks up phone via `Accounts.get_authorized_user_by_phone`; sends rejection message via Twilio and returns 200 if not found
+- Dispatches to agent pipeline (stub returning `:ok`); always returns 200 to Twilio for authorized users
+- Added `:webhooks` pipeline to router (no CSRF) with `POST /webhooks/twilio` route
+- Added test Twilio config (including `auth_secret`) to `config/test.exs`
+- Guarded runtime Twilio config with `if config_env() != :test` to prevent nil overwrite in tests
+- Changed `TwilioTest` to `async: false` (it uses global `Application.put_env`) and added setup block in controller test to restore config
+- Tests: 4 passing — valid signature dispatches, invalid signature 403, missing signature 403, unauthorized number gets rejection + 200
+- Screenshot: `screenshots/feature-002-twilio-webhook.png`
+
 ## 2026-03-09 — feature-001: Twilio outbound helper
 
 - Created `lib/expensify/notifications/twilio.ex` with `send_whatsapp/2` function
