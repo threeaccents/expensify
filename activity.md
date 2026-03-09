@@ -67,3 +67,12 @@
 - Ran `mix ecto.migrate` and verified table and index exist in SQLite
 - Confirmed dev server starts cleanly on localhost:4000
 - Screenshot: `screenshots/migration-006-create-otp-sessions.png`
+
+## 2026-03-08 — migration-007: Create agent_conversations table
+
+- Generated migration `create_agent_conversations` with `mix ecto.gen.migration create_agent_conversations`
+- Fields: id (binary_id PK), phone_number (text not null unique), sagents_state (text nullable), updated_at (via timestamps without inserted_at)
+- Added unique index on phone_number
+- Ran `mix ecto.migrate` and verified table and index exist in SQLite
+- Confirmed dev server starts cleanly on localhost:4000
+- Screenshot: `screenshots/migration-007-create-agent-conversations.png`

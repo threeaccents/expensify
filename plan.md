@@ -157,7 +157,7 @@ every coding session:
       "Add unique index on phone_number",
       "Run migration and verify"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "schema-001",
