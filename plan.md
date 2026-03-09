@@ -131,7 +131,7 @@ every coding session:
       "Add indexes on: logged_by_user_id, category_id, occurred_at",
       "Run migration and verify"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "migration-006",

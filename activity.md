@@ -49,3 +49,12 @@
 - Ran `mix ecto.migrate` and verified table and index exist in SQLite
 - Confirmed dev server starts cleanly on localhost:4000
 - Screenshot: `screenshots/migration-004-create-exchange-rates.png`
+
+## 2026-03-08 — migration-005: Create expenses table
+
+- Generated migration `create_expenses` with `mix ecto.gen.migration create_expenses`
+- Fields: id (binary_id PK), amount_usd (decimal 10,4), amount_original (decimal 10,4), original_currency (text), exchange_rate_used (decimal 10,6 nullable), merchant_id (FK merchants), category_id (FK categories), logged_by_user_id (FK users), source (text), recurring_payment_id (binary_id nullable), notes (text nullable), occurred_at (utc_datetime), timestamps
+- Added indexes on logged_by_user_id, category_id, occurred_at
+- Ran `mix ecto.migrate` and verified table and indexes exist in SQLite
+- Confirmed dev server starts cleanly on localhost:4000
+- Screenshot: `screenshots/migration-005-create-expenses.png`
