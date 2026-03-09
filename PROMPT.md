@@ -1,6 +1,6 @@
 @plan.md @activity.md
 
-We are rebuilding the project from scratch in this repo.
+We are building the project from scratch in this repo.
 
 First read activity.md to see what was recently accomplished.
 
