@@ -51,7 +51,7 @@ every coding session:
       "Wire env vars into config/runtime.exs via System.fetch_env!",
       "Commit: 'chore: initialize Phoenix project with dependencies'"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "setup-002",
@@ -65,7 +65,7 @@ every coding session:
       "Write a no-op worker Popoyo.Workers.Smoke and enqueue it in a test to confirm Oban executes jobs",
       "Commit: 'chore: configure Oban with SQLite adapter'"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "migration-001",

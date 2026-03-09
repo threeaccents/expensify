@@ -60,6 +60,12 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Configure Oban with SQLite Lite engine
+config :expensify, Oban,
+  engine: Oban.Engines.Lite,
+  queues: [default: 10],
+  repo: Expensify.Repo
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

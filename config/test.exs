@@ -1,17 +1,11 @@
 import Config
 
 # Configure your database
-#
-# The MIX_TEST_PARTITION environment variable can be used
-# to provide built-in test partitioning in CI environment.
-# Run `mix help test` for more information.
 config :expensify, Expensify.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "expensify_test#{System.get_env("MIX_TEST_PARTITION")}",
+  database: Path.expand("../expensify_test#{System.get_env("MIX_TEST_PARTITION")}.db", __DIR__),
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2
+  pool_size: System.schedulers_online() * 2,
+  journal_mode: :wal
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
@@ -25,6 +19,9 @@ config :expensify, Expensify.Mailer, adapter: Swoosh.Adapters.Test
 
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
+
+# Configure Oban for testing
+config :expensify, Oban, testing: :inline
 
 # Print only warnings and errors during test
 config :logger, level: :warning

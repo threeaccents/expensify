@@ -1,0 +1,13 @@
+# Activity Log
+
+## 2026-03-08 — setup-002: Configure Oban with SQLite adapter
+
+- Added Oban config to `config/config.exs` with `Oban.Engines.Lite` engine and `default` queue
+- Added Oban testing config (`testing: :inline`) to `config/test.exs`
+- Added `{Oban, Application.fetch_env!(:expensify, Oban)}` to application supervisor in `application.ex`
+- Generated Oban migration (`add_oban_jobs_table`) using `Oban.Migrations.up/0`
+- Created `Expensify.Workers.Smoke` no-op worker in `lib/expensify/workers/smoke.ex`
+- Wrote tests confirming `perform_job/2` succeeds and `Oban.insert/1` returns completed job in inline test mode
+- Verified server starts cleanly with Oban (no table errors)
+- Also marked setup-001 as passing (project was already fully scaffolded)
+- Screenshot: `screenshots/setup-002-oban-config.png`

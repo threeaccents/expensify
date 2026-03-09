@@ -12,9 +12,7 @@ defmodule Expensify.Application do
       Expensify.Repo,
       {DNSCluster, query: Application.get_env(:expensify, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Expensify.PubSub},
-      # Start a worker by calling: Expensify.Worker.start_link(arg)
-      # {Expensify.Worker, arg},
-      # Start to serve requests, typically the last entry
+      {Oban, Application.fetch_env!(:expensify, Oban)},
       ExpensifyWeb.Endpoint
     ]
 
