@@ -32,6 +32,19 @@ defmodule ExpensifyTest.ContextFactory do
     Map.put(context, key, model)
   end
 
+  def add_expense(context, key, opts \\ []) do
+    opts = build_params(context, [:merchant, :category, :logged_by], opts)
+
+    attrs =
+      opts
+      |> resolve_assoc_fk(:merchant, :merchant_id)
+      |> resolve_assoc_fk(:category, :category_id)
+      |> resolve_assoc_fk(:logged_by, :logged_by_user_id)
+
+    model = insert(:expense, attrs)
+    Map.put(context, key, model)
+  end
+
   ######################################################
   ## Internal Helpers ##
   #######################################################
@@ -138,5 +151,17 @@ defmodule ExpensifyTest.ContextFactory do
     context pointer: #{inspect(other)}
     context keys: #{inspect(Map.keys(context))}
     """
+  end
+
+  defp resolve_assoc_fk(opts, assoc_key, fk_key) do
+    case Keyword.get(opts, assoc_key) do
+      nil ->
+        opts
+
+      assoc ->
+        opts
+        |> Keyword.put(fk_key, assoc.id)
+        |> Keyword.delete(assoc_key)
+    end
   end
 end

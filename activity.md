@@ -191,3 +191,19 @@
 - Supports test stubbing via `Application.get_env(:expensify, :req_twilio_plug)` injected Req plug
 - Tests: 3 passing — success returns sid, API error returns error tuple, form fields verified
 - Screenshot: `screenshots/feature-001-twilio-helper.png`
+
+## 2026-03-09 — action-003: Banzai action LogExpense + Expenses context
+
+- Created `lib/expensify/expenses/actions/log_expense.ex` using Banzai with 6 steps: resolve_merchant, resolve_category, convert_currency, persist_expense, broadcast_to_dashboard, return_confirmation_string
+- resolve_merchant: normalizes name (trim + downcase), looks up merchant by name, creates new merchant if not found
+- resolve_category: extracts category_id from resolved merchant
+- convert_currency: USD expenses stored at 1:1 (no exchange_rate_used); NIO calls Currency.current_rate to get rate and converts amount to USD
+- persist_expense: looks up user by phone_number, inserts Expense record with all fields
+- broadcast_to_dashboard: broadcasts {:expense_logged, expense} to "expenses:new" PubSub topic
+- return_confirmation_string: builds human-readable confirmation message
+- Created `lib/expensify/expenses.ex` context with `log_expense(params) :: {:ok, expense} | {:error, reason}`
+- Added `expense_factory` to `test/support/model_factory.ex`
+- Added `add_expense/3` helper to `test/support/context_factory.ex` with `resolve_assoc_fk` private helper
+- Tests: 3 passing — USD stored at 1:1, NIO stored with converted amount using cached rate, broadcast fires
+- All 57 tests pass with `mix precommit`
+- Screenshot: `screenshots/action-003-log-expense.png`

@@ -321,7 +321,7 @@ every coding session:
       "Context entry in lib/popoyo/expenses.ex: log_expense(params) :: {:ok, expense} | {:error, reason}",
       "Write test: USD stored at 1:1; NIO stored with converted amount; broadcast fires"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-004",

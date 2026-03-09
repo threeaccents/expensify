@@ -34,4 +34,14 @@ defmodule ExpensifyTest.ModelFactory do
       times_seen: 0
     }
   end
+
+  def expense_factory do
+    %Expensify.Expenses.Expense{
+      amount_usd: Decimal.new("10.00"),
+      amount_original: Decimal.new("10.00"),
+      original_currency: "USD",
+      source: "whatsapp",
+      occurred_at: DateTime.utc_now()
+    }
+  end
 end
