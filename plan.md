@@ -222,7 +222,7 @@ every coding session:
       "Validate source is one of: whatsapp, email, manual, recurring",
       "Write test: valid changeset, invalid source returns error"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "schema-006",

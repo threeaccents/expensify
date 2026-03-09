@@ -104,6 +104,16 @@
 - Tests: 5 passing — valid changeset, missing name, name normalized to lowercase, duplicate name error, duplicate with different casing caught after normalization
 - Screenshot: `screenshots/schema-003-merchant.png`
 
+## 2026-03-09 — schema-005: Ecto schema Expense
+
+- Created `lib/expensify/expenses/expense.ex` mapping to `expenses` table
+- Schema: id (binary_id PK), amount_usd, amount_original, original_currency, exchange_rate_used, source, recurring_payment_id, notes, occurred_at, timestamps
+- Associations: belongs_to :merchant, belongs_to :category, belongs_to :logged_by (AuthorizedUser via logged_by_user_id FK)
+- changeset/2: requires amount_usd, amount_original, original_currency, source, occurred_at, logged_by_user_id; validates source in [whatsapp, email, manual, recurring]
+- Added base_query/0 and for_scope/2 per project conventions
+- Tests: 4 passing — valid changeset, missing required fields, invalid source, all valid sources accepted
+- Screenshot: `screenshots/schema-005-expense.png`
+
 ## 2026-03-09 — schema-004: Ecto schema ExchangeRate
 
 - Created `lib/expensify/currency/exchange_rate.ex` mapping to `exchange_rates` table
