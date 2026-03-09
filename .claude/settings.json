@@ -12,6 +12,9 @@
       "WebFetch(domain:repo.hex.pm)",
       "WebFetch(domain:builds.hex.pm)",
       "WebFetch(domain:github.com)",
+      "Bash(mix *)",
+      "WebSearch",
+      "WebFetch",
       "mcp__playwright__*",
       "mcp__claude-in-chrome__*"
     ],

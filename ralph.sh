@@ -11,16 +11,19 @@ fi
 for ((i=1; i<=$1; i++)); do
   echo "Iteration $i"
   echo "--------------------------------"
-  
-  result=$(claude -p "$(cat PROMPT.md)" --output-format text 2>&1) || true
 
-  echo "$result"
+  tmpfile=$(mktemp)
+
+  claude -p "$(cat PROMPT.md)" --output-format text 2>&1 | tee "$tmpfile"
+
+  result=$(cat "$tmpfile")
+  rm "$tmpfile"
 
   if [[ "$result" == *"<promise>COMPLETE</promise>"* ]]; then
     echo "All tasks complete after $i iterations."
     exit 0
   fi
-  
+
   echo ""
   echo "--- End of iteration $i ---"
   echo ""

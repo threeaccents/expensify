@@ -35,3 +35,8 @@ expensify-*.tar
 npm-debug.log
 /assets/node_modules/
 
+.cache/
+expensify_dev.*
+expensify_test.*
+mix_*
+.env

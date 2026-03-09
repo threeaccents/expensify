@@ -10,6 +10,8 @@ Open plan.md and choose the single highest priority task where passes is false.
 
 always follow best practices laid out in CLAUDE.md
 
+if you get denied anything related with permission let me know what it is right away dont go into a loop trying to fix it
+
 always assume an implementation exists. Read the code first before generating new things
 
 Work on exactly ONE task: implement the change.

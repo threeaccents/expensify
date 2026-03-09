@@ -92,7 +92,7 @@ every coding session:
       "Run migration and verify",
       "Seed default system categories in priv/repo/seeds.exs: Food, Groceries, Transport, Utilities, Health, Entertainment, Other"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "migration-003",

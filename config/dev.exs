@@ -2,13 +2,11 @@ import Config
 
 # Configure your database
 config :expensify, Expensify.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "expensify_dev",
+  database: Path.expand("../expensify_dev.db", __DIR__),
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  pool_size: 10
+  pool_size: 5,
+  journal_mode: :wal
 
 # For development, we disable any cache and enable
 # debugging and code reloading.

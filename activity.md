@@ -20,3 +20,14 @@
 - Ran `mix ecto.migrate` and verified table and index exist in SQLite
 - Confirmed dev server starts cleanly on localhost:4000
 - Screenshot: `screenshots/migration-001-create-users.png`
+
+## 2026-03-08 — migration-002: Create categories table
+
+- Generated migration `create_categories` with `mix ecto.gen.migration create_categories`
+- Fields: id (binary_id PK), name (text not null), emoji (text), color (text), is_system (boolean default false), timestamps (utc_datetime)
+- Added unique index on name
+- Ran `mix ecto.migrate` and verified table and index exist in SQLite
+- Seeded 7 default system categories in `priv/repo/seeds.exs`: Food, Groceries, Transport, Utilities, Health, Entertainment, Other
+- Used `on_conflict: :nothing` for idempotent seeds
+- Confirmed dev server starts cleanly on localhost:4000
+- Screenshot: `screenshots/migration-002-create-categories.png`
