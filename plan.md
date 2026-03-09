@@ -479,7 +479,7 @@ every coding session:
       "Subscribe to PubSub for live updates",
       "Write LiveView test: filters reduce results correctly; inline edit persists and updates the row"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "liveview-005",

@@ -23,6 +23,8 @@ defmodule ExpensifyWeb.Router do
     pipe_through :browser
 
     live "/", DashboardLive, :index
+    # Transactions history page
+    live "/transactions", TransactionsLive, :index
 
     live "/login", PhoneEntryLive, :index
     live "/login/verify", OTPVerifyLive, :index

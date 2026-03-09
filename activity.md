@@ -333,6 +333,26 @@
 - All 90 tests pass with `mix precommit`
 - Screenshot: `screenshots/liveview-002-otp-verify.png`
 
+## 2026-03-09 — liveview-004: LiveView Transactions view (TransactionsLive)
+
+- Created `lib/expensify_web/live/forms/edit_expense_form.ex` — embedded schema with amount_usd and category_id fields; validates amount > 0
+- Created `lib/expensify_web/live/forms/transactions_filter_form.ex` — embedded schema for filter controls (start_date, end_date, category_id, user_id, source — all strings)
+- Created `lib/expensify_web/live/pages/transactions_live.ex` — full TransactionsLive LiveView with:
+  - Auth check in mount (redirects to /login if no current_user_id in session)
+  - PubSub subscription to "expenses:new" for real-time updates
+  - Paginated stream (20/page) with `reset: true` on filter/page change
+  - Filter form (phx-change="filter") with date range, category dropdown, user select, source select
+  - Inline edit: tracks editing_expense_id + editing_expense; re-streams item on edit open/close
+  - category_id normalized from "" to nil before passing to update_expense
+  - Catch-all handle_info/2 for unhandled PubSub messages
+- Added `update_expense/2`, `get_expense!/1`, `list_expenses/1`, `count_expenses/1` to `lib/expensify/expenses.ex`
+- Added `list_categories/0` using select projection (avoids SQLite boolean type issue with is_system field)
+- Created `lib/expensify/expenses/actions/update_expense.ex` — Banzai action with validate_params + update_expense steps
+- Updated router: added `live "/transactions", TransactionsLive, :index`
+- Tests: 8 passing — mount redirect, mount authenticated, filter by category, filter by source, clicking edit shows form, inline edit persists and updates row, cancel restores row, PubSub live update
+- All tests pass with `mix precommit`
+- Screenshot: `screenshots/liveview-004-transactions.png`
+
 ## 2026-03-09 — liveview-003: LiveView Main Dashboard (DashboardLive)
 
 - Created `lib/expensify_web/live/pages/dashboard_live.ex` — DashboardLive LiveView
