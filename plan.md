@@ -335,7 +335,7 @@ every coding session:
       "Context entry in lib/popoyo/expenses.ex: query_expenses(params) :: {:ok, result_map} | {:error, reason}",
       "Write test: sum for current month returns correct total; filtering by category works"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "feature-003",

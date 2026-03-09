@@ -192,6 +192,18 @@
 - Tests: 3 passing — success returns sid, API error returns error tuple, form fields verified
 - Screenshot: `screenshots/feature-001-twilio-helper.png`
 
+## 2026-03-09 — action-004: Banzai action QueryExpenses + Expenses context
+
+- Created `lib/expensify/expenses/actions/query_expenses.ex` using Banzai with 4 steps: validate_params, build_query, execute_query, format_result
+- validate_params: validates aggregation is one of sum|count|avg, start_date and end_date are present; returns {:error, {:invalid_aggregation, _}} or {:error, {:missing_param, _}} on failure
+- build_query: builds a composable dynamic Ecto query filtering by date range, optional category_id, merchant_id, and phone_number (joins authorized_users if phone_number provided)
+- execute_query: runs count query and the appropriate aggregate (sum/count/avg) against the built query
+- format_result: returns %{total, currency: "USD", record_count} map
+- Added `query_expenses(params) :: {:ok, result_map} | {:error, reason}` to `lib/expensify/expenses.ex` context
+- Tests: 4 passing — sum for current month returns correct total, filtering by category works, count aggregation returns total == record_count, invalid aggregation returns error
+- All 61 tests pass with `mix precommit`
+- Screenshot: `screenshots/action-004-query-expenses.png`
+
 ## 2026-03-09 — action-003: Banzai action LogExpense + Expenses context
 
 - Created `lib/expensify/expenses/actions/log_expense.ex` using Banzai with 6 steps: resolve_merchant, resolve_category, convert_currency, persist_expense, broadcast_to_dashboard, return_confirmation_string
