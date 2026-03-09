@@ -1,24 +1,14 @@
 defmodule ExpensifyTest.ContextFactory do
   import ExpensifyTest.ModelFactory
 
-  # # EXAMPLE:::
-  def add_user(context, key, opts \\ []) do
-    associations = [:company]
-
-    opts = check_associations(context, associations, opts)
-
-    model = insert(:user, opts)
-
+  def add_authorized_user(context, key, opts \\ []) do
+    model = insert(:authorized_user, opts)
     Map.put(context, key, model)
   end
 
   ######################################################
   ## Internal Helpers ##
   #######################################################
-
-  defp check_associations(context, associations, opts) do
-    build_params(context, associations, opts)
-  end
 
   @doc """
   Build params based on context and explicit input opts.

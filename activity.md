@@ -131,3 +131,13 @@
 - Added base_query/0 and for_scope/2 per project conventions
 - Tests: 3 passing — valid changeset passes, missing required fields return errors, otp_hash stores hash not plaintext
 - Screenshot: `screenshots/schema-006-otp-session.png`
+
+## 2026-03-09 — context-001: Context module Expensify.Accounts
+
+- Created `lib/expensify/accounts.ex` with 4 public functions: get_authorized_user_by_phone, list_authorized_users, create_authorized_user, update_authorized_user
+- Created `lib/expensify/actions/create_authorized_user.ex` banzai action with embedded schema token and 2 steps: validate_params, insert_user
+- Created `lib/expensify/actions/update_authorized_user.ex` banzai action with embedded schema token and 2 steps: validate_params, update_user
+- Added `authorized_user_factory` to ModelFactory and `add_authorized_user/3` helper to ContextFactory
+- Removed unused `check_associations/3` from ContextFactory to fix warnings-as-errors
+- Tests: 7 passing at context level — happy path and :not_found case covered
+- Screenshot: `screenshots/context-001-accounts.png`

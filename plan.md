@@ -250,7 +250,7 @@ every coding session:
       "update_authorized_user(user, params) :: {:ok, user} | {:error, changeset}",
       "Write tests covering happy path and not_found case"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "feature-001",
