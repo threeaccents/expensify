@@ -78,7 +78,7 @@ every coding session:
       "Add unique index on phone_number",
       "Run `mix ecto.migrate` and verify table exists"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "migration-002",

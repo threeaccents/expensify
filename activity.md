@@ -11,3 +11,12 @@
 - Verified server starts cleanly with Oban (no table errors)
 - Also marked setup-001 as passing (project was already fully scaffolded)
 - Screenshot: `screenshots/setup-002-oban-config.png`
+
+## 2026-03-08 — migration-001: Create users table
+
+- Generated migration `create_users` with `mix ecto.gen.migration create_users`
+- Fields: id (binary_id PK), name (text not null), phone_number (text not null), role (text not null default 'member'), is_active (boolean not null default true), timestamps (utc_datetime)
+- Added unique index on phone_number
+- Ran `mix ecto.migrate` and verified table and index exist in SQLite
+- Confirmed dev server starts cleanly on localhost:4000
+- Screenshot: `screenshots/migration-001-create-users.png`
