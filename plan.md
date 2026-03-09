@@ -435,7 +435,7 @@ every coding session:
       "Mobile-responsive, minimal layout",
       "Write LiveView test: valid phone transitions to verify step; unauthorized number shows error"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "liveview-002",

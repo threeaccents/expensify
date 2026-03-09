@@ -273,6 +273,19 @@
 - All 79 tests pass with `mix precommit`
 - Screenshot: `screenshots/action-006-verify-otp.png`
 
+## 2026-03-09 — liveview-001: LiveView OTP login page (PhoneEntryLive)
+
+- Created `lib/expensify_web/live/forms/phone_entry_form.ex` — embedded schema with phone_number field and E.164 validation
+- Created `lib/expensify_web/live/pages/phone_entry_live.ex` — PhoneEntryLive LiveView with phone form, calls Auth.send_otp on submit
+- Created `lib/expensify_web/live/pages/otp_verify_live.ex` — stub for OTPVerifyLive so routing resolves (liveview-002)
+- Updated router: added `live "/login"` and `live "/login/verify"` routes in the browser scope
+- On success: push_navigate to `/login/verify?phone=...`
+- On `:not_authorized`: flash error "That number is not registered."
+- On `:rate_limited`: flash error "Too many requests. Try again in 15 minutes."
+- Tests: 4 passing — mounts correctly, valid phone navigates to verify, unauthorized phone shows error, rate-limited shows error
+- All 83 tests pass with `mix precommit`
+- Screenshot: `screenshots/liveview-001-phone-entry.png`
+
 ## 2026-03-09 — action-005: Banzai action SendOTP + Auth context
 
 - Created `lib/expensify/auth/actions/send_otp.ex` using Banzai with 7 steps: validate_phone, check_authorized, check_rate_limit, generate_otp, hash_otp, persist_otp_session, send_whatsapp
