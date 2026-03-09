@@ -204,6 +204,20 @@
 - All 61 tests pass with `mix precommit`
 - Screenshot: `screenshots/action-004-query-expenses.png`
 
+## 2026-03-09 — feature-003: Sagents AI agent (ExpenseAgent + Gemini integration)
+
+- Created `lib/expensify/agent/gemini.ex` — Gemini 2.5 Flash API client using Req; parses function_call and text responses; supports test plug injection via `:req_gemini_plug`
+- Created `lib/expensify/agent/tools.ex` — Tool definitions (log_expense, lookup_merchant, save_merchant_category, query_expenses) and execution logic wiring to existing context modules
+- Created `lib/expensify/agent/expense_agent.ex` — GenServer per phone number; holds conversation history; runs Gemini function-calling loop (up to 10 iterations); sends WhatsApp reply via Twilio on completion
+- Created `lib/expensify/agent/agent_supervisor.ex` — DynamicSupervisor for ExpenseAgent processes
+- Created `lib/expensify/agent.ex` — Public `dispatch/3` context: finds or starts an agent process for the phone number, then calls `handle_message`
+- Updated `lib/expensify/application.ex` — Added `{Registry, keys: :unique, name: Expensify.Agent.AgentRegistry}` and `Expensify.Agent.AgentSupervisor` to supervision tree
+- Updated `lib/expensify_web/controllers/twilio_controller.ex` — Replaced stub `dispatch_to_agent/1` with real `dispatch_to_agent/3` calling `Expensify.Agent.dispatch/3`
+- Updated `test/expensify_web/controllers/twilio_controller_test.exs` — Added Gemini mock helper; updated "dispatches" test with mocks; added end-to-end test verifying expense DB row created and WhatsApp reply sent
+- System prompt: friendly persona "Kip", currency rules ($ = USD, C$ = NIO), mobile-friendly replies, single clarifying question flow for unknown merchants
+- All 62 tests pass with `mix precommit`
+- Screenshot: `screenshots/feature-003-expense-agent.png`
+
 ## 2026-03-09 — action-003: Banzai action LogExpense + Expenses context
 
 - Created `lib/expensify/expenses/actions/log_expense.ex` using Banzai with 6 steps: resolve_merchant, resolve_category, convert_currency, persist_expense, broadcast_to_dashboard, return_confirmation_string

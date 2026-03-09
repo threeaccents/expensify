@@ -352,7 +352,7 @@ every coding session:
       "Wire TwilioController.inbound to dispatch to the user's AgentServer",
       "End-to-end test: POST '$12 lunch at El Tucan' to webhook -> verify expense row in DB and WhatsApp reply sent"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "feature-004",

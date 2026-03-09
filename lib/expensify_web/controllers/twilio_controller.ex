@@ -2,6 +2,7 @@ defmodule ExpensifyWeb.TwilioController do
   use ExpensifyWeb, :controller
 
   alias Expensify.Accounts
+  alias Expensify.Agent
   alias Expensify.Notifications.Twilio
 
   def inbound(conn, params) do
@@ -24,13 +25,16 @@ defmodule ExpensifyWeb.TwilioController do
         Twilio.send_whatsapp(phone, "Sorry, you are not authorized to use this service.")
         send_resp(conn, 200, "")
 
-      {:ok, _user} ->
-        dispatch_to_agent(params)
+      {:ok, user} ->
+        dispatch_to_agent(phone, params, user)
         send_resp(conn, 200, "")
     end
   end
 
-  defp dispatch_to_agent(_params), do: :ok
+  defp dispatch_to_agent(phone, params, user) do
+    message = params["Body"] || ""
+    Agent.dispatch(phone, message, user)
+  end
 
   defp strip_whatsapp_prefix("whatsapp:" <> phone), do: phone
   defp strip_whatsapp_prefix(phone), do: phone

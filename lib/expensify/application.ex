@@ -13,6 +13,8 @@ defmodule Expensify.Application do
       {DNSCluster, query: Application.get_env(:expensify, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Expensify.PubSub},
       {Oban, Application.fetch_env!(:expensify, Oban)},
+      {Registry, keys: :unique, name: Expensify.Agent.AgentRegistry},
+      Expensify.Agent.AgentSupervisor,
       ExpensifyWeb.Endpoint
     ]
 

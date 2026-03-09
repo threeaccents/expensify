@@ -46,6 +46,60 @@ defmodule ExpensifyWeb.TwilioControllerTest do
     |> put_req_header("x-twilio-signature", signature)
   end
 
+  defp setup_gemini_mock(reply_text) do
+    counter = :counters.new(1, [])
+
+    gemini_plug = fn conn ->
+      n = :counters.get(counter, 1)
+      :counters.add(counter, 1, 1)
+
+      body =
+        case n do
+          0 ->
+            Jason.encode!(%{
+              "candidates" => [
+                %{
+                  "content" => %{
+                    "role" => "model",
+                    "parts" => [
+                      %{
+                        "functionCall" => %{
+                          "name" => "log_expense",
+                          "args" => %{
+                            "merchant_name" => "el tucan",
+                            "amount" => 12.0,
+                            "currency" => "USD"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            })
+
+          _ ->
+            Jason.encode!(%{
+              "candidates" => [
+                %{
+                  "content" => %{
+                    "role" => "model",
+                    "parts" => [%{"text" => reply_text}]
+                  }
+                }
+              ]
+            })
+        end
+
+      conn
+      |> Plug.Conn.put_resp_content_type("application/json")
+      |> Plug.Conn.send_resp(200, body)
+    end
+
+    Application.put_env(:expensify, :req_gemini_plug, gemini_plug)
+    on_exit(fn -> Application.delete_env(:expensify, :req_gemini_plug) end)
+  end
+
   describe "POST /webhooks/twilio" do
     test "returns 403 when signature is invalid", %{conn: conn} do
       params = %{"From" => "whatsapp:+15005550001", "Body" => "hello"}
@@ -96,12 +150,63 @@ defmodule ExpensifyWeb.TwilioControllerTest do
           role: "member"
         )
 
+      setup_gemini_mock("Logged $12.00 at el tucan")
+
+      twilio_plug = fn conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(201, Jason.encode!(%{"sid" => "test_sid"}))
+      end
+
+      Application.put_env(:expensify, :req_twilio_plug, twilio_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_twilio_plug) end)
+
       params = %{"From" => "whatsapp:#{ctx.user.phone_number}", "Body" => "$12 lunch at El Tucan"}
 
       conn = build_conn_with_signature(ctx.conn, params)
       conn = post(conn, ~p"/webhooks/twilio", params)
 
       assert response(conn, 200)
+    end
+
+    test "end-to-end: expense logged in DB and WhatsApp reply sent", ctx do
+      ctx =
+        add_authorized_user(ctx, :user,
+          phone_number: "+15551111111",
+          name: "Test User",
+          role: "member"
+        )
+
+      setup_gemini_mock("Logged $12.00 at el tucan")
+
+      parent = self()
+
+      twilio_plug = fn conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        send(parent, {:twilio_called, body})
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(201, Jason.encode!(%{"sid" => "test_sid"}))
+      end
+
+      Application.put_env(:expensify, :req_twilio_plug, twilio_plug)
+      on_exit(fn -> Application.delete_env(:expensify, :req_twilio_plug) end)
+
+      params = %{"From" => "whatsapp:#{ctx.user.phone_number}", "Body" => "$12 lunch at El Tucan"}
+
+      conn = build_conn_with_signature(ctx.conn, params)
+      conn = post(conn, ~p"/webhooks/twilio", params)
+
+      assert response(conn, 200)
+
+      expenses = Expensify.Repo.all(Expensify.Expenses.Expense)
+      assert length(expenses) == 1
+      expense = List.first(expenses)
+      assert Decimal.equal?(expense.amount_usd, Decimal.new("12.0"))
+      assert expense.original_currency == "USD"
+
+      assert_receive {:twilio_called, _body}
     end
   end
 end
