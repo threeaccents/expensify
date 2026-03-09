@@ -1,4 +1,4 @@
-defmodule Expensify.Expenses.Merchant do
+defmodule Expensify.Merchants.Merchant do
   use Ecto.Schema
   import Ecto.Changeset
   import Ecto.Query

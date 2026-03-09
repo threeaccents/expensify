@@ -1,7 +1,7 @@
-defmodule Expensify.Expenses.MerchantTest do
+defmodule Expensify.Merchants.MerchantTest do
   use Expensify.DataCase, async: true
 
-  alias Expensify.Expenses.Merchant
+  alias Expensify.Merchants.Merchant
   alias Expensify.Repo
 
   describe "changeset/2" do

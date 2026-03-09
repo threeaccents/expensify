@@ -3,7 +3,7 @@ defmodule Expensify.Expenses.Expense do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Expensify.Expenses.Merchant
+  alias Expensify.Merchants.Merchant
   alias Expensify.Expenses.Category
   alias Expensify.Accounts.AuthorizedUser
 

@@ -18,4 +18,20 @@ defmodule ExpensifyTest.ModelFactory do
       fetched_at: DateTime.utc_now()
     }
   end
+
+  def category_factory do
+    %Expensify.Expenses.Category{
+      name: sequence("Category"),
+      emoji: "🛒",
+      color: "#FFFFFF",
+      is_system: false
+    }
+  end
+
+  def merchant_factory do
+    %Expensify.Merchants.Merchant{
+      name: sequence("merchant"),
+      times_seen: 0
+    }
+  end
 end

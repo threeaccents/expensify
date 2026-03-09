@@ -169,6 +169,18 @@
 - All 49 tests pass with `mix precommit`
 - Screenshot: `screenshots/action-001-fetch-exchange-rate.png`
 
+## 2026-03-09 — action-002: Banzai action SaveMerchantCategory + Merchants context
+
+- Created `lib/expensify/actions/save_merchant_category.ex` using Banzai with 3 steps: normalize_name, upsert_category, upsert_merchant
+- normalize_name: trims and lowercases the merchant name
+- upsert_category: finds existing category by name or inserts a new one
+- upsert_merchant: finds existing merchant by normalized name, inserts if new or updates category_id if existing
+- Created `lib/expensify/merchants.ex` context with `save_category(merchant_name, category_name) :: {:ok, merchant} | {:error, reason}`
+- Added `category_factory` and `merchant_factory` to `test/support/model_factory.ex`
+- Added `add_category/3` and `add_merchant/3` helpers to `test/support/context_factory.ex`
+- Tests: 5 passing — new merchant+category created, category reused, merchant category updated, name normalization, case-insensitive merchant matching
+- Screenshot: `screenshots/action-002-save-merchant-category.png`
+
 ## 2026-03-09 — feature-001: Twilio outbound helper
 
 - Created `lib/expensify/notifications/twilio.ex` with `send_whatsapp/2` function

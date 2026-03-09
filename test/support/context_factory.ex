@@ -11,6 +11,27 @@ defmodule ExpensifyTest.ContextFactory do
     Map.put(context, key, model)
   end
 
+  def add_category(context, key, opts \\ []) do
+    model = insert(:category, opts)
+    Map.put(context, key, model)
+  end
+
+  def add_merchant(context, key, opts \\ []) do
+    opts = build_params(context, [:category], opts)
+
+    attrs =
+      if Keyword.has_key?(opts, :category) do
+        opts
+        |> Keyword.put(:category_id, opts[:category].id)
+        |> Keyword.delete(:category)
+      else
+        opts
+      end
+
+    model = insert(:merchant, attrs)
+    Map.put(context, key, model)
+  end
+
   ######################################################
   ## Internal Helpers ##
   #######################################################

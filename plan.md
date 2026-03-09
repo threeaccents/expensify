@@ -307,7 +307,7 @@ every coding session:
       "Context entry in lib/popoyo/merchants.ex: save_category(merchant_name, category_name) :: {:ok, merchant} | {:error, reason}",
       "Write test: new merchant and category created; existing merchant updates category"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-003",
