@@ -85,3 +85,12 @@
 - Added base_query/0 and for_scope/2 per project conventions
 - Tests: 5 passing — valid changeset, invalid phone, invalid role, missing fields
 - Screenshot: `screenshots/schema-001-authorized-user.png`
+
+## 2026-03-08 — schema-002: Ecto schema Category
+
+- Created `lib/expensify/expenses/category.ex` mapping to `categories` table
+- Schema: id (binary_id PK), name, emoji, color, is_system (default false), timestamps
+- changeset/2: requires name; unique_constraint on name
+- Added base_query/0 and for_scope/2 per project conventions
+- Tests: 4 passing — valid changeset, all fields, missing name, duplicate name error
+- Screenshot: `screenshots/schema-002-category.png`

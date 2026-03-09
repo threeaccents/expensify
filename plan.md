@@ -182,7 +182,7 @@ every coding session:
       "Define schema; changeset/2 requires name; add unique_constraint on name",
       "Write test: valid changeset, duplicate name returns changeset error"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "schema-003",
