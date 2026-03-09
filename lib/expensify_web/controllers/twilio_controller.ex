@@ -3,6 +3,7 @@ defmodule ExpensifyWeb.TwilioController do
 
   alias Expensify.Accounts
   alias Expensify.Agent
+  alias Expensify.Agent.ReceiptOCR
   alias Expensify.Notifications.Twilio
 
   def inbound(conn, params) do
@@ -32,8 +33,53 @@ defmodule ExpensifyWeb.TwilioController do
   end
 
   defp dispatch_to_agent(phone, params, user) do
-    message = params["Body"] || ""
-    Agent.dispatch(phone, message, user)
+    num_media = parse_num_media(params["NumMedia"])
+
+    if num_media > 0 do
+      handle_media_message(phone, params["MediaUrl0"], user)
+    else
+      message = params["Body"] || ""
+      Agent.dispatch(phone, message, user)
+    end
+  end
+
+  defp handle_media_message(phone, media_url, user) do
+    case ReceiptOCR.extract(media_url) do
+      {:ok, result} ->
+        message = build_receipt_message(result)
+        Agent.dispatch(phone, message, user)
+
+      {:error, _reason} ->
+        Twilio.send_whatsapp(
+          phone,
+          "I could not read that receipt — what was the amount and merchant?"
+        )
+    end
+  end
+
+  defp build_receipt_message(result) do
+    merchant = result["merchant"] || "Unknown merchant"
+    amount = result["amount"]
+    currency = result["currency"] || "USD"
+    date = result["date"]
+
+    currency_symbol = if currency == "NIO", do: "C$", else: "$"
+
+    parts = ["Receipt from #{merchant}"]
+    parts = if amount, do: parts ++ ["#{currency_symbol}#{amount}"], else: parts
+    parts = if date, do: parts ++ ["on #{date}"], else: parts
+
+    Enum.join(parts, " - ")
+  end
+
+  defp parse_num_media(nil), do: 0
+  defp parse_num_media(n) when is_integer(n), do: n
+
+  defp parse_num_media(n) when is_binary(n) do
+    case Integer.parse(n) do
+      {i, _} -> i
+      :error -> 0
+    end
   end
 
   defp strip_whatsapp_prefix("whatsapp:" <> phone), do: phone

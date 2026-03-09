@@ -379,7 +379,7 @@ every coding session:
       "Feed extracted fields into the same agent log_expense flow as text messages",
       "End-to-end test: send a test receipt image -> verify expense row created with correct merchant and amount"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "feature-006",

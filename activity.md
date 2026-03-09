@@ -229,6 +229,22 @@
 - All 64 tests pass with `mix precommit`
 - Screenshot: `screenshots/feature-004-merchant-memory.png`
 
+## 2026-03-09 — feature-005: Receipt photo OCR via Gemini multimodal
+
+- Created `lib/expensify/agent/receipt_ocr.ex` with `extract/1` function
+  - Downloads image from Twilio MediaUrl using Req with Twilio basic auth
+  - Calls Gemini 2.5 Flash multimodal API with inlineData (base64 image + prompt)
+  - Parses JSON response extracting merchant, amount, currency, date
+  - Returns `{:ok, result_map}` or `{:error, reason}` on failure
+- Updated `lib/expensify_web/controllers/twilio_controller.ex`:
+  - Detects `NumMedia > 0` in `dispatch_to_agent`
+  - If media present: calls `ReceiptOCR.extract(media_url)` then feeds extracted data into agent
+  - On OCR failure: sends 'I could not read that receipt — what was the amount and merchant?' fallback
+  - `build_receipt_message/1` formats OCR result as natural language for the agent
+- Tests: 2 new tests — receipt image creates expense in DB; download failure sends fallback
+- All 66 tests pass with `mix precommit`
+- Screenshot: `screenshots/feature-005-receipt-ocr.png`
+
 ## 2026-03-09 — action-003: Banzai action LogExpense + Expenses context
 
 - Created `lib/expensify/expenses/actions/log_expense.ex` using Banzai with 6 steps: resolve_merchant, resolve_category, convert_currency, persist_expense, broadcast_to_dashboard, return_confirmation_string
