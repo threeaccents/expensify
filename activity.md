@@ -103,3 +103,12 @@
 - Added base_query/0 and for_scope/2 per project conventions
 - Tests: 5 passing — valid changeset, missing name, name normalized to lowercase, duplicate name error, duplicate with different casing caught after normalization
 - Screenshot: `screenshots/schema-003-merchant.png`
+
+## 2026-03-09 — schema-004: Ecto schema ExchangeRate
+
+- Created `lib/expensify/currency/exchange_rate.ex` mapping to `exchange_rates` table
+- Schema: id (binary_id PK), from_currency, to_currency, rate (decimal), fetched_at (utc_datetime), timestamps
+- changeset/2: requires from_currency, to_currency, rate, fetched_at; validates rate > 0 via validate_number
+- Added base_query/0 and for_scope/2 per project conventions
+- Tests: 4 passing — valid changeset, rate of 0 returns error, negative rate returns error, missing required fields
+- Screenshot: `screenshots/schema-004-exchange-rate.png`

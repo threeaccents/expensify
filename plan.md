@@ -208,7 +208,7 @@ every coding session:
       "changeset/2 requires from_currency, to_currency, rate, fetched_at; validate rate > 0",
       "Write test: valid changeset, rate of 0 returns error"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "schema-005",
