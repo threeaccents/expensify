@@ -22,7 +22,7 @@ defmodule ExpensifyWeb.Router do
   scope "/", ExpensifyWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", DashboardLive, :index
 
     live "/login", PhoneEntryLive, :index
     live "/login/verify", OTPVerifyLive, :index

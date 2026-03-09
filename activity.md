@@ -332,3 +332,18 @@
 - Tests: 7 passing — mounts correctly, missing phone redirects to login, correct code redirects to session creation, session creation sets session + redirects, wrong code shows error, expired session shows error, locked account shows error
 - All 90 tests pass with `mix precommit`
 - Screenshot: `screenshots/liveview-002-otp-verify.png`
+
+## 2026-03-09 — liveview-003: LiveView Main Dashboard (DashboardLive)
+
+- Created `lib/expensify_web/live/pages/dashboard_live.ex` — DashboardLive LiveView
+- mount/3: checks `current_user_id` in session; redirects to `/login` if not authenticated
+- Subscribes to PubSub "expenses:new" on connected; handle_info/2 calls load_dashboard_data without full remount
+- Loads: current month total, last month total, % change, category breakdown, top category, recent 20 transactions
+- Added `list_recent_expenses/1` to `lib/expensify/expenses.ex` — preloads merchant, category, logged_by
+- Added `category_breakdown/2` to `lib/expensify/expenses.ex` — groups by category with sum and count
+- Updated router: changed `get "/", PageController, :home` to `live "/", DashboardLive, :index`
+- Updated `test/expensify_web/controllers/page_controller_test.exs` to test unauthenticated redirect
+- Render: monthly total card, % change badge, top category card, last month card, category bar chart, recent transactions stream with merchant name, amount USD, category emoji, who logged it, time-ago
+- Tests: 5 passing — redirects unauthenticated, mounts with totals, shows correct monthly sum, shows recent transactions, PubSub live update works
+- All 95 tests pass with `mix precommit`
+- Screenshot: `screenshots/liveview-003-dashboard.png`

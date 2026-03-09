@@ -464,7 +464,7 @@ every coding session:
       "Mobile-responsive; all amounts formatted to 2 decimal places",
       "Write LiveView test: mounts with correct totals; PubSub message triggers live update"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "liveview-004",
