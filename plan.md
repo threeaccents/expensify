@@ -449,7 +449,7 @@ every coding session:
       "On failure: show appropriate message (invalid, expired, locked)",
       "Write LiveView test: correct code redirects to dashboard; wrong code shows error"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": "liveview-003",

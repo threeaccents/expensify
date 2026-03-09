@@ -26,6 +26,8 @@ defmodule ExpensifyWeb.Router do
 
     live "/login", PhoneEntryLive, :index
     live "/login/verify", OTPVerifyLive, :index
+
+    get "/session/create", SessionController, :create
   end
 
   scope "/webhooks", ExpensifyWeb do

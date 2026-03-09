@@ -318,3 +318,17 @@
 - Tests: 3 passing — USD stored at 1:1, NIO stored with converted amount using cached rate, broadcast fires
 - All 57 tests pass with `mix precommit`
 - Screenshot: `screenshots/action-003-log-expense.png`
+
+## 2026-03-09 — liveview-002: LiveView OTP verify page (OTPVerifyLive)
+
+- Created `lib/expensify_web/live/forms/otp_verify_form.ex` — embedded schema with otp_code field and 6-digit numeric validation
+- Implemented full `lib/expensify_web/live/pages/otp_verify_live.ex`:
+  - mount/3 reads `phone` param; redirects to `/login` if missing
+  - handle_event "submit": validates form, calls Auth.verify_otp/2
+  - On success: signs user.id as Phoenix.Token, redirects to `/session/create?token=...`
+  - On failure: shows appropriate flash (invalid, expired, locked)
+- Created `lib/expensify_web/controllers/session_controller.ex` — verifies Phoenix.Token, sets `current_user_id` in session, sets 30-day `_expensify_remember_me` cookie, redirects to "/"
+- Updated router: added `get "/session/create", SessionController, :create`
+- Tests: 7 passing — mounts correctly, missing phone redirects to login, correct code redirects to session creation, session creation sets session + redirects, wrong code shows error, expired session shows error, locked account shows error
+- All 90 tests pass with `mix precommit`
+- Screenshot: `screenshots/liveview-002-otp-verify.png`
